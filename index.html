@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>學思樓 8F｜數位鑑識搜證終端</title>
+    <style>
+        :root {
+            --bg-dark: #0f172a;
+            --card-bg: #1e293b;
+            --accent: #38bdf8;
+            --danger: #ef4444;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-main);
+            margin: 0;
+            padding: 16px;
+            line-height: 1.6;
+        }
+        header {
+            border-bottom: 1px solid #334155;
+            padding-bottom: 12px;
+            margin-bottom: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        header h1 { font-size: 1.2rem; margin: 0; color: var(--accent); }
+        .badge { background: #334155; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; }
+        
+        /* 導覽分頁按鈕 */
+        .tabs {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 20px;
+        }
+        .tab-btn {
+            background: var(--card-bg);
+            border: 1px solid #334155;
+            color: var(--text-main);
+            padding: 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.2s;
+        }
+        .tab-btn.active {
+            background: var(--accent);
+            color: #0f172a;
+            border-color: var(--accent);
+        }
+        .tab-btn.locked {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        /* 內容區塊 */
+        .panel { display: none; background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid #334155; }
+        .panel.active { display: block; animation: fadeIn 0.3s; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* 證物樣式 */
+        .evidence-box {
+            background: #0f172a;
+            border-left: 4px solid var(--accent);
+            padding: 14px;
+            margin: 12px 0;
+            border-radius: 4px;
+        }
+        .sticky-note {
+            background: #fef08a;
+            color: #1e293b;
+            padding: 16px;
+            border-radius: 4px;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            box-shadow: 2px 4px 10px rgba(0,0,0,0.4);
+            transform: rotate(-1deg);
+            margin: 16px 0;
+        }
+        .btn-link {
+            display: inline-block;
+            background: var(--accent);
+            color: #0f172a;
+            text-decoration: none;
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-weight: bold;
+            margin-top: 8px;
+        }
+        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
+        th, td { border: 1px solid #334155; padding: 8px; text-align: left; }
+        th { background: #0f172a; color: var(--accent); }
+        
+        /* 筆記本翻頁 */
+        .notebook-page { background: #f5f5dc; color: #292524; padding: 18px; border-radius: 6px; min-height: 150px; }
+        .page-controls { display: flex; justify-content: space-between; margin-top: 10px; }
+        .small-btn { background: #475569; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>🔍 學思樓 8F 現場鑑識系統</h1>
+    <span class="badge" id="stage-badge">權限等級：LV.1</span>
+</header>
+
+<div class="tabs">
+    <button class="tab-btn active" onclick="switchTab(1)" id="btn-1">1. 教授書桌</button>
+    <button class="tab-btn" onclick="switchTab(2)" id="btn-2">2. 泛黃筆記本</button>
+    <button class="tab-btn" onclick="switchTab(3)" id="btn-3">3. 牆面與日誌</button>
+    <button class="tab-btn" onclick="switchTab(4)" id="btn-4">4. 暗房實驗台</button>
+</div>
+
+<!-- 分頁 1：第一關線索 -->
+<div class="panel active" id="panel-1">
+    <h2>📁 證物 #01：反鎖書房的保險箱</h2>
+    <p>鑑識人員在李教授的紅木書桌下方發現一座四位數電子保險箱，桌角壓著一張手寫便條紙：</p>
+    <div class="sticky-note">
+        「密碼從未改變——那是我們資訊管理系『建系那一年』的風雨，一切夢想的起點。」
+    </div>
+    <div class="evidence-box">
+        <strong>💡 鑑識科資料庫連結：</strong><br>
+        系統已自動關聯本校系所沿革檔案，請查閱後返回 LINE 輸入 4 位數密碼。<br>
+        <a href="https://im.ntunhs.edu.tw/p/412-1054-159.php?Lang=zh-tw" target="_blank" class="btn-link">開啟北護資管系沿革網頁 ↗</a>
+    </div>
+</div>
+
+<!-- 分頁 2：第二關線索 -->
+<div class="panel" id="panel-2">
+    <h2>📓 證物 #02：保險箱內的泛黃筆記本</h2>
+    <p>點擊下方按鈕翻閱筆記本頁面，尋找死者留下的最後訊息：</p>
+    <div class="notebook-page" id="notebook-content">
+        <!-- 由 JS 動態填入 -->
+    </div>
+    <div class="page-controls">
+        <button class="small-btn" onclick="changePage(-1)">⬅ 上一頁</button>
+        <span id="page-indicator">第 1 / 3 頁</span>
+        <button class="small-btn" onclick="changePage(1)">下一頁 ➡</button>
+    </div>
+</div>
+
+<!-- 分頁 3：第三關線索 -->
+<div class="panel" id="panel-3">
+    <h2>🕰️ 證物 #03：停擺的掛鐘與巡邏表</h2>
+    <div class="evidence-box">
+        <strong>📋 學思樓夜班巡邏簽到表（林保全）：</strong><br>
+        • 20:00 — 8F 走廊與實驗室正常（簽名：林）<br>
+        • 21:00 — 8F 教授研究室燈亮，一切正常（簽名：林）<br>
+        • 22:00 — <span style="color:var(--danger)">[紀錄空白]</span>
+    </div>
+    <p><strong>現場勘驗報告：</strong>牆上掛鐘在打鬥中摔落地面，指針卡死。目擊者聲稱 21:00 後曾聽見巨響，當時掛鐘的<strong>「時針與分針正好完全重疊」</strong>。</p>
+    <a href="https://clock.hle.com.tw/" target="_blank" class="btn-link">開啟互動時鐘模擬器 ↗</a>
+</div>
+
+<!-- 分頁 4：第四關線索 -->
+<div class="panel" id="panel-4">
+    <h2>🧪 證物 #04：暗房緊急中和規範</h2>
+    <div class="evidence-box">
+        <strong>📋 牆上的《暗房緊急處理規範》：</strong><br>
+        「啟動廢液中和槽時，必須嚴格依照<strong>『安全等級由高到低』</strong>的順序倒入對應顏色的試劑：<br>
+        <strong>1️⃣ 危險 ➔ 2️⃣ 警告 ➔ 3️⃣ 注意 ➔ 4️⃣ 安全</strong><br>
+        <em>（警告：試劑瓶僅以顏色區分，色覺異常者嚴禁操作！）</em>」
+    </div>
+    <h3>🔍 實驗台上的四瓶試劑紀錄</h3>
+    <table>
+        <tr>
+            <th>試劑液體顏色</th>
+            <th>瓶身警示標籤</th>
+            <th>對應等級</th>
+        </tr>
+        <tr>
+            <td><strong style="color:#38bdf8;">藍色試劑</strong></td>
+            <td>🛡️ 盾牌標誌</td>
+            <td>安全（穩定劑）</td>
+        </tr>
+        <tr>
+            <td><strong style="color:#c084fc;">紫色試劑</strong></td>
+            <td>☠️ 骷髏標誌</td>
+            <td>危險（強效中和）</td>
+        </tr>
+        <tr>
+            <td><strong style="color:#fb923c;">橘色試劑</strong></td>
+            <td>⚠️ 驚嘆號標誌</td>
+            <td>警告（催化劑）</td>
+        </tr>
+        <tr>
+            <td><strong style="color:#f87171;">紅色試劑</strong></td>
+            <td>🔥 火焰標誌</td>
+            <td>注意（助燃緩衝）</td>
+        </tr>
+    </table>
+    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:12px;">* 請根據規範順序（危險 ➔ 警告 ➔ 注意 ➔ 安全），寫出對應的四個顏色（例如：紅黃藍綠），返回 LINE 輸入。</p>
+</div>
+
+<script>
+    // 讀取網址參數 ?stage=1~4（預設為 4 方便你測試，正式上線可改為 1）
+    const urlParams = new URLSearchParams(window.location.search);
+    const currentStage = parseInt(urlParams.get('stage')) || 4;
+    document.getElementById('stage-badge').innerText = `解鎖進度：第 ${currentStage} 關`;
+
+    // 鎖定尚未到達的關卡分頁
+    for (let i = 1; i <= 4; i++) {
+        if (i > currentStage) {
+            const btn = document.getElementById(`btn-${i}`);
+            btn.classList.add('locked');
+            btn.innerText = `🔒 尚未解鎖`;
+        }
+    }
+
+    function switchTab(tabIndex) {
+        if (tabIndex > currentStage) {
+            alert('⚠️ 權限不足！請先在 LINE 偵探終端解開目前的謎題，才能解鎖此區域的線索。');
+            return;
+        }
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+        document.getElementById(`btn-${tabIndex}`).classList.add('active');
+        document.getElementById(`panel-${tabIndex}`).classList.add('active');
+    }
+
+    // 預設自動切換到玩家目前最新解鎖的分頁
+    if (currentStage >= 1 && currentStage <= 4) {
+        switchTab(currentStage);
+    }
+
+    // 筆記本翻頁功能
+    const pages = [
+        "<strong>2026/10/15 實驗紀錄</strong><br><br>基因修復序列第 42 次測試成功！只要再完成最後的臨床數據驗證，這項技術就能拯救無數罕見疾病患者。",
+        "<strong>2026/10/28 備忘錄</strong><br><br>最近伺服器總是在深夜出現異常下載流量，難道實驗室裡有內鬼？我必須加強門禁權限控管。",
+        "<strong>2026/11/01 深夜（字跡潦草且沾有血跡）</strong><br><br>「我已經查出背叛者了！當真相被掩蓋時，唯有 <strong>[本專案英文代號]</strong> 才能守護秘密。」<br><br><em>（提示：請回憶本專案的 7 個英文字母名稱）</em>"
+    ];
+    let currentPage = 0;
+    function renderPage() {
+        document.getElementById('notebook-content').innerHTML = pages[currentPage];
+        document.getElementById('page-indicator').innerText = `第 ${currentPage + 1} / ${pages.length} 頁`;
+    }
+    function changePage(dir) {
+        currentPage = Math.max(0, Math.min(pages.length - 1, currentPage + dir));
+        renderPage();
+    }
+    renderPage();
+</script>
+
+</body>
+</html>
