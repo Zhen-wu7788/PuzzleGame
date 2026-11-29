@@ -1,251 +1,2101 @@
 <!DOCTYPE html>
-<html lang="zh-TW">
+<html lang="zh-Hant-TW">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>學思樓 8F｜數位鑑識搜證終端</title>
-    <style>
-        :root {
-            --bg-dark: #0f172a;
-            --card-bg: #1e293b;
-            --accent: #38bdf8;
-            --danger: #ef4444;
-            --text-main: #f8fafc;
-            --text-muted: #94a3b8;
-        }
-        * { box-sizing: border-box; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
-        body {
-            background-color: var(--bg-dark);
-            color: var(--text-main);
-            margin: 0;
-            padding: 16px;
-            line-height: 1.6;
-        }
-        header {
-            border-bottom: 1px solid #334155;
-            padding-bottom: 12px;
-            margin-bottom: 16px;
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-        }
-        header h1 { font-size: 1.2rem; margin: 0; color: var(--accent); }
-        .badge { background: #334155; padding: 4px 10px; border-radius: 12px; font-size: 0.8rem; }
-        
-        /* 導覽分頁按鈕 */
-        .tabs {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 8px;
-            margin-bottom: 20px;
-        }
-        .tab-btn {
-            background: var(--card-bg);
-            border: 1px solid #334155;
-            color: var(--text-main);
-            padding: 12px;
-            border-radius: 8px;
-            cursor: pointer;
-            font-weight: bold;
-            transition: 0.2s;
-        }
-        .tab-btn.active {
-            background: var(--accent);
-            color: #0f172a;
-            border-color: var(--accent);
-        }
-        .tab-btn.locked {
-            opacity: 0.5;
-            cursor: not-allowed;
-        }
+    <title>國立臺北護理健康大學 資訊管理系</title>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 FontAwesome 圖示庫 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- 引入 Google Fonts 思源黑體與 Inter -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
 
-        /* 內容區塊 */
-        .panel { display: none; background: var(--card-bg); padding: 20px; border-radius: 12px; border: 1px solid #334155; }
-        .panel.active { display: block; animation: fadeIn 0.3s; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-
-        /* 證物樣式 */
-        .evidence-box {
-            background: #0f172a;
-            border-left: 4px solid var(--accent);
-            padding: 14px;
-            margin: 12px 0;
-            border-radius: 4px;
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Noto Sans TC"', 'Inter', '"Microsoft JhengHei"', 'sans-serif'],
+                    },
+                    colors: {
+                        ntunhs: {
+                            teal: '#005b66',       /* 北護經典深青綠 */
+                            darkTeal: '#00424a',   /* 深色懸停/頁首背景 */
+                            lightTeal: '#e6f2f3',  /* 淺青綠點綴底色 */
+                            accent: '#008291',     /* 輔助亮青色 */
+                            gold: '#b8860b',       /* 學術金 */
+                            border: '#dcdcdc',     /* RPage 經典細灰邊框 */
+                            bg: '#f4f6f7'          /* 網頁整體淡灰背景 */
+                        }
+                    }
+                }
+            }
         }
-        .sticky-note {
-            background: #fef08a;
-            color: #1e293b;
-            padding: 16px;
-            border-radius: 4px;
-            font-family: 'Courier New', monospace;
-            font-weight: bold;
-            box-shadow: 2px 4px 10px rgba(0,0,0,0.4);
-            transform: rotate(-1deg);
-            margin: 16px 0;
-        }
-        .btn-link {
-            display: inline-block;
-            background: var(--accent);
-            color: #0f172a;
-            text-decoration: none;
-            padding: 8px 16px;
-            border-radius: 6px;
-            font-weight: bold;
-            margin-top: 8px;
-        }
-        table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 0.9rem; }
-        th, td { border: 1px solid #334155; padding: 8px; text-align: left; }
-        th { background: #0f172a; color: var(--accent); }
-        
-        /* 筆記本翻頁 */
-        .notebook-page { background: #f5f5dc; color: #292524; padding: 18px; border-radius: 6px; min-height: 150px; }
-        .page-controls { display: flex; justify-content: space-between; margin-top: 10px; }
-        .small-btn { background: #475569; color: white; border: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; }
-    </style>
+    </script>
 </head>
-<body>
+<body class="bg-ntunhs-bg text-[#333333] font-sans antialiased flex flex-col min-h-screen relative">
 
-<header>
-    <h1>🔍 學思樓 8F 現場鑑識系統</h1>
-    <span class="badge" id="stage-badge">權限等級：LV.1</span>
-</header>
+<!-- ==================== 鑑識搜證終端視圖（?stage=1~4 指定解鎖進度） ==================== -->
+<div id="view-forensic-terminal" class="hidden min-h-screen bg-[#0f172a] text-[#f8fafc] p-4 sm:p-6">
+    <div class="max-w-4xl mx-auto space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-3">
+            <div class="flex items-center gap-2">
+                <i class="fa-solid fa-magnifying-glass text-sky-400"></i>
+                <h2 class="text-lg sm:text-xl font-bold text-sky-400">學思樓 8F 現場鑑識系統</h2>
+            </div>
+            <div class="flex items-center gap-2">
+                <span class="bg-slate-700 text-slate-200 px-3 py-1 rounded-full text-xs font-medium" id="stage-badge">權限等級：LV.1</span>
+                <button type="button" onclick="exitForensicTerminal()" class="bg-teal-700 hover:bg-teal-600 text-white px-3 py-1 rounded text-xs font-medium cursor-pointer">
+                    返回北護資管系官網
+                </button>
+            </div>
+        </div>
 
-<div class="tabs">
-    <button class="tab-btn active" onclick="switchTab(1)" id="btn-1">1. 教授書桌</button>
-    <button class="tab-btn" onclick="switchTab(2)" id="btn-2">2. 泛黃筆記本</button>
-    <button class="tab-btn" onclick="switchTab(3)" id="btn-3">3. 牆面與日誌</button>
-    <button class="tab-btn" onclick="switchTab(4)" id="btn-4">4. 暗房實驗台</button>
+        <div class="grid grid-cols-2 gap-2">
+            <button type="button" class="bg-sky-400 text-slate-900 border border-sky-400 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn active" onclick="switchTab(1)" id="btn-1">1. 教授書桌</button>
+            <button type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn" onclick="switchTab(2)" id="btn-2">2. 泛黃筆記本</button>
+            <button type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn" onclick="switchTab(3)" id="btn-3">3. 牆面與日誌</button>
+            <button type="button" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn" onclick="switchTab(4)" id="btn-4">4. 暗房實驗台</button>
+        </div>
+
+        <div class="bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="panel-1" data-story="1" data-stage="1">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #01：反鎖書房的保險箱</h3>
+            <p class="text-sm text-slate-200">鑑識人員在李教授的紅木書桌下方發現一座四位數電子保險箱，桌角壓著一張手寫便條紙：</p>
+            <div class="bg-yellow-200 text-slate-900 p-4 rounded font-mono font-bold shadow my-3 -rotate-1 text-sm">
+                「那是我們資訊管理系『建系那一年』的風雨，一切夢想的起點。」
+            </div>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200">
+                <strong>鑑識科資料庫連結：</strong><br>
+                系統已自動關聯本校系所沿革檔案，請查閱後返回 LINE 輸入 4 位數密碼。<br>
+                <a href="https://im.ntunhs.edu.tw/p/412-1054-159.php?Lang=zh-tw" target="_blank" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-2 no-underline">開啟北護資管系沿革網頁</a>
+            </div>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="panel-2" data-story="1" data-stage="2">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #02：保險箱內的泛黃筆記本</h3>
+            <p class="text-sm text-slate-200 mb-3">點擊下方按鈕翻閱筆記本頁面，尋找死者留下的最後訊息：</p>
+            <div class="bg-[#f5f5dc] text-stone-800 p-4 rounded min-h-[150px] text-sm" id="notebook-content"></div>
+            <div class="flex justify-between items-center mt-3">
+                <button type="button" class="bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded text-xs cursor-pointer" onclick="changePage(-1)">上一頁</button>
+                <span class="text-xs text-slate-300" id="page-indicator">第 1 / 3 頁</span>
+                <button type="button" class="bg-slate-600 hover:bg-slate-500 text-white px-3 py-1.5 rounded text-xs cursor-pointer" onclick="changePage(1)">下一頁</button>
+            </div>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="panel-3" data-story="1" data-stage="3">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #03：停擺的掛鐘與巡邏表</h3>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mb-3">
+                <strong>學思樓夜班巡邏簽到表：</strong><br>
+                • 20:00 — 8F 走廊與實驗室正常（簽名：林）<br>
+                • 21:00 — 8F 教授研究室燈亮，一切正常（簽名：林）<br>
+                • 22:00 — <span class="text-red-400 font-bold">[紀錄空白]</span>
+            </div>
+            <p class="text-sm text-slate-200"><strong>現場勘驗報告：</strong>牆上掛鐘在打鬥中摔落地面，指針卡死。目擊者聲稱 21:00 後曾聽見巨響，當時掛鐘的<strong>「時針與分針正好完全重疊」</strong>。</p>
+            <div class="w-full aspect-video mt-3 overflow-hidden rounded-lg bg-white">
+                <iframe class="w-full h-full border-0 block" src="https://clock.hle.com.tw/" title="互動時鐘模擬器" loading="lazy" allowfullscreen></iframe>
+            </div>
+            <a href="https://clock.hle.com.tw/" target="_blank" rel="noopener noreferrer" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-3 no-underline text-sm">如果打不開，在新分頁開啟時鐘</a>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="panel-4" data-story="1" data-stage="4">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #04：暗房緊急中和規範</h3>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mb-3">
+                <strong>牆上的《暗房緊急處理規範》：</strong><br>
+                「啟動廢液中和槽時，必須嚴格依照<strong>『安全等級由高到低』</strong>的順序倒入對應顏色的試劑：<br>
+                <strong>1. 危險 → 2. 警告 → 3. 注意 → 4. 安全</strong><br>
+                <em>（警告：試劑瓶僅以顏色區分，色覺異常者嚴禁操作！）</em>」
+            </div>
+            <h4 class="font-bold text-slate-200 text-sm mb-2">實驗台上的四瓶試劑紀錄</h4>
+            <table class="w-full border-collapse text-sm">
+                <tr>
+                    <th class="border border-slate-700 bg-slate-900 text-sky-400 p-2 text-left">試劑液體顏色</th>
+                    <th class="border border-slate-700 bg-slate-900 text-sky-400 p-2 text-left">瓶身警示標籤</th>
+                    <th class="border border-slate-700 bg-slate-900 text-sky-400 p-2 text-left">對應等級</th>
+                </tr>
+                <tr>
+                    <td class="border border-slate-700 p-2"><strong class="text-sky-400">藍色試劑</strong></td>
+                    <td class="border border-slate-700 p-2">🛡️ 盾牌標誌</td>
+                    <td class="border border-slate-700 p-2">安全（穩定劑）</td>
+                </tr>
+                <tr>
+                    <td class="border border-slate-700 p-2"><strong class="text-purple-400">紫色試劑</strong></td>
+                    <td class="border border-slate-700 p-2">☠️ 骷髏標誌</td>
+                    <td class="border border-slate-700 p-2">危險（強效中和）</td>
+                </tr>
+                <tr>
+                    <td class="border border-slate-700 p-2"><strong class="text-orange-400">橘色試劑</strong></td>
+                    <td class="border border-slate-700 p-2">⚠️ 驚嘆號標誌</td>
+                    <td class="border border-slate-700 p-2">警告（催化劑）</td>
+                </tr>
+                <tr>
+                    <td class="border border-slate-700 p-2"><strong class="text-red-400">紅色試劑</strong></td>
+                    <td class="border border-slate-700 p-2">🔥 火焰標誌</td>
+                    <td class="border border-slate-700 p-2">注意（助燃緩衝）</td>
+                </tr>
+            </table>
+            <p class="text-xs text-slate-400 mt-3">* 請根據規範順序（危險 → 警告 → 注意 → 安全），寫出對應的四個顏色（例如：紅黃藍綠），返回 LINE 輸入。</p>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="story2-panel-1" data-story="2" data-stage="1">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #01：封鎖的工作站</h3>
+            <p class="text-sm text-slate-200">周宇軒的工作站螢幕鎖定，系統提示為備忘錄殘句：</p>
+            <div class="bg-yellow-200 text-slate-900 p-4 rounded font-mono font-bold shadow my-3 text-sm">
+                「數據歸屬唯有回歸『生物醫學研究資料庫』的源頭才能啟動——輸入該實驗室指導教授較小的那組校內分機號碼。」
+            </div>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200">
+                請至「師資與實驗室 ＞ 專任教師」，比對徐建業教授的「生物醫學研究資料庫／健康雲端數據模擬分析實驗室」研究專長，找出該實驗室指導教授兩組分機中較小的一組，返回 LINE 輸入。
+                <a href="#fulltime" onclick="exitForensicTerminal(); switchView('fulltime'); return false;" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-3 no-underline">查看專任教師資料</a>
+            </div>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="story2-panel-2" data-story="2" data-stage="2">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #02：空白的會議紀錄</h3>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mb-3">
+                <strong>異常的存取軌跡：</strong>數據下載來源是學思樓 10 樓 F1025 會議室的有線網路孔，操作者使用資料庫管理員級別的終端機指令。
+            </div>
+            <p class="text-sm text-slate-200">調閱 F1025 會議室門禁刷卡紀錄，發現 2026 年 12 月 1 日 13:00–15:00 有一筆「健康資訊專題小組討論」的預約刷卡紀錄，但走廊監視器顯示當時只有一人獨自進入並攜帶大型硬碟。</p>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mt-3">
+                請至「場地借用」查看 F1025 會議室借用時間表，點選 2026-12-01 的預約明細，找出登記借用人的學號並返回 LINE 輸入。
+                <a href="#venue" onclick="exitForensicTerminal(); switchView('venue'); return false;" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-3 no-underline">查看場地借用</a>
+            </div>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="story2-panel-3" data-story="2" data-stage="3">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #03：假冒的來函單位</h3>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mb-3">
+                <strong>借用制度的破綻：</strong>場地規範要求最晚於使用前二天登記，這筆預約卻是在前一天深夜由系辦內部帳號補登；趙同學本人並不知道名下有這筆預約。
+            </div>
+            <p class="text-sm text-slate-200">補登備註夾帶一張掃描公文抬頭，聲稱合作單位將於 2026 年 11 月 24 日舉辦「端到端分散式代理 AI 加速技術研討會」，並派員到校測試網路。</p>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mt-3">
+                請回到首頁公告看板，切換至「活動公告」，找到 2026-11-24 的公告，查出發函機構完整名稱（不含「轉知」與「函」字），返回 LINE 輸入。
+                <a href="#home" onclick="exitForensicTerminal(); switchView('home'); return false;" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-3 no-underline">查看首頁活動公告</a>
+            </div>
+        </div>
+
+        <div class="hidden bg-slate-800 p-5 rounded-xl border border-slate-700 forensic-panel" id="story2-panel-4" data-story="2" data-stage="4">
+            <h3 class="text-lg font-bold text-sky-300 mb-2">證物 #04：矛盾的口供</h3>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200 mb-3">
+                <strong>偽造的測試名義：</strong>合作機構查證後確認從未派員到校測試網路，代表內鬼熟悉系所近期公文，且持有能補登會議室預約的內部權限。
+            </div>
+            <p class="text-sm text-slate-200">內鬼留給境外買家的最後訊息：「貨物已備妥，今晚 22:00 在本系辦公室門口交接，輸入『樓層＋門牌編號』確認接頭地點（格式如：8F801）。」</p>
+            <div class="bg-yellow-200 text-slate-900 p-4 rounded font-mono font-bold my-3 text-sm">
+                ① 王研究員聲稱在 10 樓找系辦，卻說不出門牌，且不具備資料庫操作能力。<br>
+                ② 孫學長聲稱 12/03 14:00–17:00 在 F1025 預演口試，但該時段會議室沒有開燈；監視器拍到他持備用門禁卡進出機房與系辦。
+            </div>
+            <div class="bg-slate-900 border-l-4 border-sky-400 p-4 rounded text-sm text-slate-200">
+                請至「關於系所 ＞ 本系位置」確認系辦樓層與室號，將位置格式（如 8F801）輸入 LINE。取得全部線索後，再依技術能力、內部權限、冒名預約及口供矛盾指認真兇「孫學長」。
+                <a href="#location" onclick="exitForensicTerminal(); switchView('location'); return false;" class="inline-block bg-sky-400 text-slate-900 font-bold px-4 py-2 rounded mt-3 no-underline">查看本系位置</a>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- 分頁 1：第一關線索 -->
-<div class="panel active" id="panel-1">
-    <h2>📁 證物 #01：反鎖書房的保險箱</h2>
-    <p>鑑識人員在李教授的紅木書桌下方發現一座四位數電子保險箱，桌角壓著一張手寫便條紙：</p>
-    <div class="sticky-note">
-        「密碼從未改變——那是我們資訊管理系『建系那一年』的風雨，一切夢想的起點。」
-    </div>
-    <div class="evidence-box">
-        <strong>💡 鑑識科資料庫連結：</strong><br>
-        系統已自動關聯本校系所沿革檔案，請查閱後返回 LINE 輸入 4 位數密碼。<br>
-        <a href="https://im.ntunhs.edu.tw/p/412-1054-159.php?Lang=zh-tw" target="_blank" class="btn-link">開啟北護資管系沿革網頁 ↗</a>
-    </div>
-</div>
 
-<!-- 分頁 2：第二關線索 -->
-<div class="panel" id="panel-2">
-    <h2>📓 證物 #02：保險箱內的泛黃筆記本</h2>
-    <p>點擊下方按鈕翻閱筆記本頁面，尋找死者留下的最後訊息：</p>
-    <div class="notebook-page" id="notebook-content">
-        <!-- 由 JS 動態填入 -->
-    </div>
-    <div class="page-controls">
-        <button class="small-btn" onclick="changePage(-1)">⬅ 上一頁</button>
-        <span id="page-indicator">第 1 / 3 頁</span>
-        <button class="small-btn" onclick="changePage(1)">下一頁 ➡</button>
-    </div>
-</div>
+    <!-- 無障礙跳轉連結 (Tab 聚焦時顯示) -->
+    <a href="#main-content" accesskey="C" title="跳到主要內容區"
+       class="sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:bg-ntunhs-teal focus:text-white focus:px-4 focus:py-2 focus:rounded focus:shadow-lg focus:outline-none focus:ring-2 focus:ring-amber-400">
+        跳到主要內容區
+    </a>
 
-<!-- 分頁 3：第三關線索 -->
-<div class="panel" id="panel-3">
-    <h2>🕰️ 證物 #03：停擺的掛鐘與巡邏表</h2>
-    <div class="evidence-box">
-        <strong>📋 學思樓夜班巡邏簽到表（林保全）：</strong><br>
-        • 20:00 — 8F 走廊與實驗室正常（簽名：林）<br>
-        • 21:00 — 8F 教授研究室燈亮，一切正常（簽名：林）<br>
-        • 22:00 — <span style="color:var(--danger)">[紀錄空白]</span>
+    <!-- ==================== 1. 頂部與主導覽列 (Header & Navigation) ==================== -->
+    <header class="bg-white border-b border-ntunhs-border shadow-xs">
+        <!-- 最上方輔助連結列 -->
+        <div class="bg-ntunhs-darkTeal text-white text-xs sm:text-sm">
+            <div class="max-w-6xl mx-auto px-4 py-2 flex flex-wrap justify-between items-center gap-2">
+                <!-- 無障礙定位點 U -->
+                <div class="flex items-center space-x-2 text-gray-300">
+                    <a href="#top-utility" accesskey="U" title="上方功能區" class="hover:text-white focus:outline-none focus:ring-1 focus:ring-white px-1 rounded">:::</a>
+                </div>
+
+                <!-- 右側輔助連結列 (完全依照指定文字) -->
+                <nav id="top-utility" aria-label="上方輔助連結" class="flex flex-wrap items-center justify-end gap-x-2 gap-y-1 ml-auto text-right">
+                    <a href="#college" onclick="showToast('即將前往：健康科技學院首頁'); return false;" class="hover:text-amber-300 transition-colors">
+                        健康科技學院首頁<span class="text-gray-200 ml-1">College of Health Technology</span>
+                    </a>
+                    <span class="text-gray-400 select-none">|</span>
+                    <a href="#ntunhs" onclick="showToast('即將前往：北護首頁'); return false;" class="hover:text-amber-300 transition-colors">
+                        北護首頁<span class="text-gray-200 ml-1">NTUNHS Home</span>
+                    </a>
+                    <span class="text-gray-400 select-none">|</span>
+                    <a href="#en" onclick="showToast('Language: English (EN)'); return false;" class="hover:text-amber-300 transition-colors font-medium">
+                        EN
+                    </a>
+                </nav>
+            </div>
+        </div>
+
+        <!-- 主視覺橫幅 (Main Banner) -->
+        <div class="max-w-6xl mx-auto px-4 py-5 md:py-6 flex justify-between items-center">
+            <a href="#home" onclick="switchView('home'); return false;" class="flex items-center gap-3 sm:gap-4 group focus:outline-none">
+                <!-- 學術圓形校徽 SVG -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-ntunhs-teal flex items-center justify-center text-white shadow-md border-2 border-ntunhs-accent shrink-0 group-hover:scale-105 transition-transform">
+                    <svg class="w-9 h-9 sm:w-10 sm:h-10" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <circle cx="32" cy="32" r="28" stroke="white" stroke-width="2" stroke-dasharray="3 2"/>
+                        <path d="M32 14L16 24V40L32 50L48 40V24L32 14Z" stroke="white" stroke-width="2.5" stroke-linejoin="round"/>
+                        <path d="M32 22V42M22 32H42" stroke="#fcd34d" stroke-width="3" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <!-- 校名與系所標題 -->
+                <div>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-2.5">
+                        <span class="text-base sm:text-lg font-bold text-ntunhs-teal tracking-wider">
+                            國立臺北護理健康大學
+                        </span>
+                        
+                    </div>
+                    <div class="flex flex-col sm:flex-row sm:items-baseline sm:gap-3 mt-1">
+                        <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 tracking-tight">
+                            資訊管理系
+                        </h1>
+                       
+                    </div>
+                </div>
+            </a>
+
+            <!-- 手機版 Menu 切換按鈕 -->
+            <button type="button" id="mobile-menu-btn" onclick="toggleMobileMenu()" aria-expanded="false" aria-controls="primary-nav"
+                    class="lg:hidden px-3.5 py-2.5 rounded border border-ntunhs-teal text-ntunhs-teal hover:bg-ntunhs-lightTeal font-medium text-sm flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-ntunhs-teal">
+                <i class="fa-solid fa-bars" id="mobile-menu-icon"></i>
+                <span>Menu</span>
+            </button>
+        </div>
+
+        <!-- 主導覽列 (Primary Navigation Bar) -->
+        <nav id="primary-nav" aria-label="主導覽列" class="bg-ntunhs-teal text-white border-t border-ntunhs-darkTeal hidden lg:block">
+            <div class="max-w-6xl mx-auto px-4">
+                <ul class="flex flex-col lg:flex-row lg:items-center divide-y lg:divide-y-0 lg:divide-x divide-teal-700/70">
+                    
+                    <!-- 1. 關於系所 (Dropdown: 本系介紹, 本系位置) -->
+                    <li class="relative group">
+                        <button type="button" onclick="toggleMobileSubmenu('sub-about')"
+                                class="w-full lg:w-auto px-5 py-3.5 text-left font-medium hover:bg-ntunhs-darkTeal flex items-center justify-between lg:justify-start gap-2 transition-colors cursor-pointer">
+                            <span>關於系所</span>
+                            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                        </button>
+                        <ul id="sub-about" class="hidden lg:group-hover:block lg:absolute lg:left-0 lg:top-full lg:w-48 bg-white text-gray-800 shadow-lg border border-ntunhs-border z-30 rounded-b overflow-hidden">
+                            <li>
+                                <a href="#intro" onclick="switchView('intro'); return false;" class="block px-4 py-2.5 text-sm hover:bg-ntunhs-lightTeal hover:text-ntunhs-teal font-medium transition-colors">
+                                    本系介紹
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#location" onclick="switchView('location'); return false;" class="block px-4 py-2.5 text-sm hover:bg-ntunhs-lightTeal hover:text-ntunhs-teal font-medium transition-colors">
+                                    本系位置
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- 2. 師資與實驗室 (Dropdown: 專任教師, 兼任教授, 客座教授) -->
+                    <li class="relative group">
+                        <button type="button" onclick="toggleMobileSubmenu('sub-faculty')"
+                                class="w-full lg:w-auto px-5 py-3.5 text-left font-medium hover:bg-ntunhs-darkTeal flex items-center justify-between lg:justify-start gap-2 transition-colors cursor-pointer">
+                            <span>師資與實驗室</span>
+                            <i class="fa-solid fa-chevron-down text-xs transition-transform duration-200 group-hover:rotate-180"></i>
+                        </button>
+                        <ul id="sub-faculty" class="hidden lg:group-hover:block lg:absolute lg:left-0 lg:top-full lg:w-48 bg-white text-gray-800 shadow-lg border border-ntunhs-border z-30 rounded-b overflow-hidden">
+                            <li>
+                                <a href="#fulltime" onclick="switchView('fulltime'); return false;" class="block px-4 py-2.5 text-sm hover:bg-ntunhs-lightTeal hover:text-ntunhs-teal font-medium transition-colors">
+                                    專任教師
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#adjunct" onclick="switchView('adjunct'); return false;" class="block px-4 py-2.5 text-sm hover:bg-ntunhs-lightTeal hover:text-ntunhs-teal font-medium transition-colors">
+                                    兼任教授
+                                </a>
+                            </li>
+                            <li>
+                                <a href="#visiting" onclick="switchView('visiting'); return false;" class="block px-4 py-2.5 text-sm hover:bg-ntunhs-lightTeal hover:text-ntunhs-teal font-medium transition-colors">
+                                    客座教授
+                                </a>
+                            </li>
+                        </ul>
+                    </li>
+
+                    <!-- 3. 場地借用 -->
+                    <li>
+                        <a href="#venue" onclick="switchView('venue'); return false;" class="block px-5 py-3.5 font-medium hover:bg-ntunhs-darkTeal transition-colors">
+                            場地借用
+                        </a>
+                    </li>
+
+                    <!-- 4. 鑑識搜證終端 -->
+                    <li>
+                        <a href="?story=1&amp;stage=1" onclick="const params = new URLSearchParams(window.location.search); enterForensicTerminal(params.get('stage') || 1, params.get('story') || 1); return false;"
+                           class="block px-5 py-3.5 font-medium text-amber-200 hover:bg-ntunhs-darkTeal transition-colors">
+                            <i class="fa-solid fa-magnifying-glass mr-1.5"></i>鑑識搜證終端
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </nav>
+    </header>
+
+    <!-- ==================== 2. 主要內容區 (#main-content) ==================== -->
+    <main id="main-content" class="flex-grow max-w-6xl w-full mx-auto px-4 py-6 sm:py-8">
+
+        <!-- ===== 視圖 A：資訊管理系首頁 (預設顯示) ===== -->
+        <div id="view-home" class="space-y-7">
+
+            <!-- 頂部焦點橫幅 / 置頂公告條："115徐老師公告" -->
+            <div class="bg-white border border-ntunhs-border rounded shadow-2xs p-3.5 sm:px-5 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-3 flex-wrap">
+                    <span class="inline-flex items-center gap-1.5 bg-ntunhs-teal text-white text-xs font-bold px-3 py-1.5 rounded-full shadow-2xs">
+                        <i class="fa-solid fa-bullhorn text-amber-300"></i>
+                        <span>焦點公告</span>
+                    </span>
+                    <button type="button" onclick="openAnnouncementDetail('115徐老師公告', '2026-11-28', '焦點公告')"
+                            class="inline-flex items-center gap-2 bg-ntunhs-lightTeal hover:bg-teal-100 text-ntunhs-darkTeal font-bold text-sm sm:text-base px-4 py-1.5 rounded-full border border-teal-300 transition-colors cursor-pointer">
+                        <span>獲獎公告</span>
+                        <i class="fa-solid fa-arrow-up-right-from-square text-xs text-ntunhs-teal"></i>
+                    </button>
+                </div>
+                <div class="text-xs text-gray-500 hidden sm:flex items-center gap-1">
+                    <a href="#main-content" accesskey="C" title="中央內容區" class="hover:text-ntunhs-teal">:::</a>
+                    <span>最新消息與系務動態</span>
+                </div>
+            </div>
+
+            <!-- RPage 多頁籤公告看板 (Tabbed Announcement Board) -->
+            <section aria-label="系所公告看板" class="bg-white border border-ntunhs-border rounded shadow-xs overflow-hidden">
+                <!-- 頁籤列 -->
+                <div class="bg-[#eef2f4] border-b border-ntunhs-border px-2 sm:px-4 pt-2.5 flex flex-wrap items-end justify-between gap-2">
+                    <div role="tablist" aria-label="公告分類頁籤" class="flex flex-wrap items-end gap-1">
+                        <button type="button" role="tab" id="tab-all" aria-selected="true" onclick="switchAnnouncementTab('all')"
+                                class="announcement-tab px-4 py-2.5 text-sm sm:text-base font-bold rounded-t border-t-2 border-x border-ntunhs-teal bg-white text-ntunhs-teal -mb-px cursor-pointer transition-colors">
+                            全部公告
+                        </button>
+                        <button type="button" role="tab" id="tab-admin" aria-selected="false" onclick="switchAnnouncementTab('admin')"
+                                class="announcement-tab px-4 py-2.5 text-sm sm:text-base font-medium rounded-t border-t-2 border-x border-transparent text-gray-600 hover:text-ntunhs-teal hover:bg-white/60 cursor-pointer transition-colors">
+                            行政公告
+                        </button>
+                        <button type="button" role="tab" id="tab-admission" aria-selected="false" onclick="switchAnnouncementTab('admission')"
+                                class="announcement-tab px-4 py-2.5 text-sm sm:text-base font-medium rounded-t border-t-2 border-x border-transparent text-gray-600 hover:text-ntunhs-teal hover:bg-white/60 cursor-pointer transition-colors">
+                            招生公告
+                        </button>
+                        <button type="button" role="tab" id="tab-activity" aria-selected="false" onclick="switchAnnouncementTab('activity')"
+                                class="announcement-tab px-4 py-2.5 text-sm sm:text-base font-medium rounded-t border-t-2 border-x border-transparent text-gray-600 hover:text-ntunhs-teal hover:bg-white/60 cursor-pointer transition-colors">
+                            活動公告
+                        </button>
+                        <button type="button" role="tab" id="tab-recruit" aria-selected="false" onclick="switchAnnouncementTab('recruit')"
+                                class="announcement-tab px-4 py-2.5 text-sm sm:text-base font-medium rounded-t border-t-2 border-x border-transparent text-gray-600 hover:text-ntunhs-teal hover:bg-white/60 cursor-pointer transition-colors">
+                            徵才公告
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 公告列表容器 -->
+                <div class="p-4 sm:p-6">
+                    <ul id="announcement-list" class="divide-y divide-gray-200 border-b border-gray-200">
+                        <!-- 由 JavaScript 動態渲染精確原文資料 -->
+                    </ul>
+
+                    <!-- 右下角「更多...」連結 -->
+                    <div class="mt-4 flex justify-end">
+                        <a href="#more-announcements" id="more-link" onclick="handleMoreClick(event)"
+                           class="inline-flex items-center gap-1 text-sm font-medium text-ntunhs-teal hover:text-ntunhs-darkTeal hover:underline px-2 py-1 rounded">
+                            <span>更多...</span>
+                        </a>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ===== 視圖 B：本系介紹子頁面 (點擊導覽列「關於系所 > 本系介紹」時無縫切換) ===== -->
+        <div id="view-intro" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span>關於系所</span>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">本系介紹</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 本系介紹內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-6 sm:p-8 lg:p-10">
+                <div class="border-b-2 border-gray-200 pb-3.5 mb-6 flex items-center gap-3">
+                    <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">本系介紹</h2>
+                </div>
+                <div class="text-base text-gray-800 leading-8 space-y-6 text-justify">
+                    <p class="indent-8">
+                        國立臺北護理健康大學（以下簡稱本校）已確立其在護理及健康照護領域的領導地位，致力於培養優質的健康照護與管理專業人才。本校不僅在護理考照率和就業率上全國領先，更培養出眾多在台灣醫療院所擔任重要職務的優秀校友。為能更好支持健康照護領域的政府政策需求與產業發展趨勢，本校於2002年成立資訊管理系（以下簡稱本系），隨後於2004年設立碩士班。本系以資訊管理及健康照護科技的雙重專業為教育核心，旨在成為培養健康照護產業資訊專業人才的搖籃，透過健康與資訊的雙重專業性，以強化本校在健康照護領域的特色，能從各個方面支持國家資通訊產業發展。
+                    </p>
+                    <p class="indent-8">
+                        本系採取「教訓考用」四階段，透過「雙學程教學」、「專題實作」、「專業證照」三面相，以培育學生適應快速變遷資訊環境的能力。
+                    </p>
+                    <p class="indent-8">
+                        在教學方面，除了提供必修的專業基礎與核心課程，本系進一步規劃「醫療資訊學程」與「人工智慧應用學程」，讓學生可以根據個人職涯發展，選擇合適學習成長地圖，並透過醫療院所和健康照護產業策略聯盟的專題實作合作，深化產學合作並無縫接軌業界人才需求。最後亦透過專業證照的考取，透過觀察學生考取專業證照的狀況，來掌握學生的學習成果，包含學程的基礎知識理解狀況，與專題實作的實務經驗累積狀況。
+                    </p>
+                    <p class="indent-8">
+                        為達到教育目標，本系共有10位專任老師與2位助教，具備資訊與管理雙專長，致力於培養學生的核心能力，包括基礎資訊管理知識、軟體開發、資訊科技應用、專業管理、健康照護資訊應用、團隊合作、獨立思考與創新能力，以及語文溝通和表達能力。
+                    </p>
+                    <p class="indent-8">
+                        通過這些能力的培養，本系期待學生未來能在職場上發揮重要作用，並為健康照護產業的發展做出貢獻。
+                    </p>
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== 視圖 C：本系位置子頁面 (412-1054-161.php) ===== -->
+        <div id="view-location" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span>關於系所</span>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">本系位置</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 本系位置主內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-6 sm:p-8 lg:p-10 space-y-6">
+                <div class="border-b-2 border-gray-200 pb-3.5 flex items-center gap-3">
+                    <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">本系位置</h2>
+                </div>
+
+                <!-- 完整指定原文內容 -->
+                <div class="text-base text-gray-800 leading-8 space-y-4">
+                    <p class="text-lg font-bold text-ntunhs-teal bg-ntunhs-lightTeal/70 border-l-4 border-ntunhs-teal px-4 py-2.5 rounded-r">
+                        本系位於【學思樓10樓F1034辦公室】
+                    </p>
+
+                    <p class="font-medium text-gray-900">
+                        ➤ 地址：臺北市北投區明德路365號學思樓10樓F1034室
+                    </p>
+
+                    <div class="space-y-2 pt-1">
+                        <p class="font-bold text-gray-900">➤ 如何到北護：</p>
+                        <p class="font-bold text-ntunhs-darkTeal pl-4">校本部：</p>
+                        <ul class="list-disc pl-10 space-y-2.5 text-gray-800">
+                            <li>
+                                <span class="font-semibold text-gray-900">捷運：</span>淡水線信義線（石牌站），從石牌站1號出口，往天母、榮總方向，步行約8分鐘
+                            </li>
+                            <li>
+                                <span class="font-semibold text-gray-900">公車：</span>榮總站- 128、216、223、224、267、268、277、敦化幹線(原285)、288、290、508、535、536、重慶幹線(原601)、602、606 、645、紅12、紅19、小8均可乘
+                            </li>
+                            <li>
+                                <span class="font-semibold text-gray-900">國光客運：</span>基隆至臺北護理健康大學
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- 校園位置與交通地圖預覽互動區塊 -->
+                <div class="pt-4 border-t border-gray-200 space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <h3 class="text-base sm:text-lg font-bold text-ntunhs-darkTeal flex items-center gap-2">
+                            <i class="fa-solid fa-map-location-dot text-ntunhs-teal"></i>
+                            <span>校園位置與交通地圖預覽</span>
+                        </h3>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="copyOfficeAddress()"
+                                    class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded border border-ntunhs-teal text-ntunhs-teal hover:bg-ntunhs-lightTeal text-xs sm:text-sm font-medium transition-colors cursor-pointer">
+                                <i class="fa-regular fa-copy"></i>
+                                <span>一鍵複製系辦地址</span>
+                            </button>
+                            <a href="https://www.google.com/maps/search/?api=1&query=臺北市北投區明德路365號+國立臺北護理健康大學"
+                               target="_blank" rel="noopener noreferrer"
+                               class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white text-xs sm:text-sm font-medium transition-colors shadow-2xs">
+                                <i class="fa-solid fa-diamond-turn-right"></i>
+                                <span>開啟外部 Google 地圖導航</span>
+                            </a>
+                        </div>
+                    </div>
+
+                    <!-- 內嵌 Google Maps 地圖定位 -->
+                    <div class="w-full h-72 sm:h-96 rounded-lg overflow-hidden border border-ntunhs-border shadow-inner bg-gray-100">
+                        <iframe
+                            title="國立臺北護理健康大學 校園位置地圖"
+                            src="https://maps.google.com/maps?q=臺北市北投區明德路365號%20國立臺北護理健康大學&t=&z=16&ie=UTF8&iwloc=&output=embed"
+                            class="w-full h-full border-0"
+                            loading="lazy"
+                            referrerpolicy="no-referrer-when-downgrade">
+                        </iframe>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== 視圖 D：場地借用子頁面 (412-1054-2646.php) ===== -->
+        <div id="view-venue" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">場地借用</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 場地借用主內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-6 sm:p-8 lg:p-10 space-y-6">
+                <div class="border-b-2 border-gray-200 pb-3.5 flex items-center gap-3">
+                    <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                    <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">場地借用</h2>
+                </div>
+
+                <!-- 副標題 -->
+                <div class="bg-ntunhs-lightTeal/70 border-l-4 border-ntunhs-teal px-4 py-3 rounded-r flex flex-wrap items-center justify-between gap-2">
+                    <h3 class="text-lg font-bold text-ntunhs-darkTeal">
+                        資訊管理系會議室(F1025)借用
+                    </h3>
+                    <span class="text-xs font-medium text-ntunhs-teal bg-white px-2.5 py-1 rounded border border-teal-200">
+                        地點：學思樓 10 樓 F1025 會議室
+                    </span>
+                </div>
+
+                <!-- 完整六項條列規範（一字不漏） -->
+                <ol class="list-decimal pl-6 space-y-3 text-base text-gray-800 leading-8">
+                    <li>
+                        借用原則：本會議室提供資管系師生使用(若資管系辦公室有會議則優先使用)。
+                    </li>
+                    <li>
+                        辦理登記方式：請填寫<button type="button" onclick="openBookingModal()" class="mx-1 px-2 py-0.5 bg-amber-100 hover:bg-amber-200 text-ntunhs-darkTeal font-bold underline decoration-2 decoration-ntunhs-teal rounded transition-colors cursor-pointer">(請點)</button> 最晚於使用前二天登記，會於前一天完成登錄在下方行事曆，使用前請再次確認是否登記完成。
+                    </li>
+                    <li>
+                        借用人使用完畢後請將電燈、冷氣、門窗關閉，並將所使用之設備歸位以及將場地恢復原狀。
+                    </li>
+                    <li>
+                        借用期間教室內財產或場地若有損壞或遺失，需依本系相關辦法辦理賠償。
+                    </li>
+                    <li>
+                        如有相關問題，請撥資管系辦公室分機1221或1222。
+                    </li>
+                    <li>
+                        借用時間表會隨借用時間異動保持更新，如本表有誤，請電洽資管系辦公室更改。
+                    </li>
+                </ol>
+
+                <!-- 整合 F1025 會議室借用時間表（Google 行事曆樣式互動檢視） -->
+                <div class="pt-5 border-t border-gray-200 space-y-4">
+                    <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 bg-[#f8fafb] p-4 rounded-lg border border-ntunhs-border">
+                        <div>
+                            <h4 class="text-base sm:text-lg font-bold text-ntunhs-darkTeal flex items-center gap-2">
+                                <i class="fa-regular fa-calendar-check text-ntunhs-teal"></i>
+                                <span>F1025 會議室借用時間表</span>
+                            </h4>
+                            <p class="text-xs text-gray-500 mt-0.5">點擊行事曆中的預約時段可檢視借用詳情，或點擊右側按鈕線上登記</p>
+                        </div>
+
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="openBookingModal()"
+                                    class="inline-flex items-center gap-1.5 bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white text-xs sm:text-sm font-bold px-4 py-2 rounded shadow-xs transition-colors cursor-pointer">
+                                <i class="fa-solid fa-plus"></i>
+                                <span>線上登記借用 F1025 會議室</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Google Calendar 風格控制列 -->
+                    <div class="border border-gray-300 rounded-lg overflow-hidden bg-white shadow-2xs">
+                        <div class="bg-[#f1f5f9] px-4 py-2.5 border-b border-gray-300 flex flex-wrap items-center justify-between gap-3">
+                            <div class="flex items-center gap-2">
+                                <button type="button" onclick="resetCalendarToCurrent()"
+                                        class="px-3 py-1 bg-white border border-gray-300 rounded text-xs font-medium text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                    今天
+                                </button>
+                                <div class="flex items-center">
+                                    <button type="button" onclick="shiftCalendarPeriod(-1)" aria-label="上一期"
+                                            class="w-7 h-7 flex items-center justify-center bg-white border border-gray-300 rounded-l text-gray-600 hover:bg-gray-50 cursor-pointer">
+                                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                                    </button>
+                                    <button type="button" onclick="shiftCalendarPeriod(1)" aria-label="下一期"
+                                            class="w-7 h-7 flex items-center justify-center bg-white border-y border-r border-gray-300 rounded-r text-gray-600 hover:bg-gray-50 cursor-pointer">
+                                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                                    </button>
+                                </div>
+                                <span id="calendar-period-title" class="text-sm sm:text-base font-bold text-gray-800 ml-1">
+                                    2026年 11月
+                                </span>
+                            </div>
+
+                            <!-- 檢視切換（週曆 / 月曆）與圖例 -->
+                            <div class="flex items-center gap-3 flex-wrap">
+                                <div class="hidden sm:flex items-center gap-3 text-xs text-gray-600">
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="w-2.5 h-2.5 rounded-xs bg-ntunhs-teal inline-block"></span>系辦會議(優先)
+                                    </span>
+                                    <span class="inline-flex items-center gap-1">
+                                        <span class="w-2.5 h-2.5 rounded-xs bg-amber-600 inline-block"></span>師生借用
+                                    </span>
+                                </div>
+                                <div class="inline-flex rounded border border-gray-300 overflow-hidden text-xs font-medium">
+                                    <button type="button" id="cal-mode-week" onclick="setCalendarViewMode('week')"
+                                            class="px-3 py-1 bg-ntunhs-teal text-white cursor-pointer">
+                                        週曆
+                                    </button>
+                                    <button type="button" id="cal-mode-month" onclick="setCalendarViewMode('month')"
+                                            class="px-3 py-1 bg-white text-gray-700 hover:bg-gray-50 cursor-pointer">
+                                        月曆
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- 行事曆網格渲染區 -->
+                        <div id="f1025-calendar-grid" class="overflow-x-auto">
+                            <!-- 由 JavaScript 動態渲染週曆/月曆 -->
+                        </div>
+                    </div>
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== 視圖 E：專任教師子頁面 (412-1054-147.php) ===== -->
+        <div id="view-fulltime" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span>師資與實驗室</span>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">專任教師</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 專任教師主內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-5 sm:p-8 space-y-6">
+                <div class="border-b-2 border-gray-200 pb-3.5 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">專任教師</h2>
+                    </div>
+                    <span class="text-xs text-gray-500">共 10 位專任教師（點擊姓名或實驗室簡報可檢視詳細介紹）</span>
+                </div>
+
+                <!-- 專任教師卡片列表容器 -->
+                <div id="fulltime-faculty-list" class="space-y-5">
+                    <!-- 由 JavaScript 動態渲染 10 位專任教師完整原文資料 -->
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== 視圖 F：兼任老師子頁面 (412-1054-4286.php) ===== -->
+        <div id="view-adjunct" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span>師資與實驗室</span>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">兼任教授</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 兼任老師主內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-5 sm:p-8 space-y-6">
+                <div class="border-b-2 border-gray-200 pb-3.5 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">兼任老師</h2>
+                    </div>
+                    <span class="text-xs text-gray-500">共 13 位兼任老師</span>
+                </div>
+
+                <!-- 兼任老師列表容器 -->
+                <div id="adjunct-faculty-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- 由 JavaScript 動態渲染 13 位兼任老師完整原文資料 -->
+                </div>
+            </article>
+        </div>
+
+        <!-- ===== 視圖 G：客座教授子頁面 (412-1054-149.php) ===== -->
+        <div id="view-visiting" class="hidden space-y-5">
+            <!-- 麵包屑導覽 -->
+            <nav aria-label="麵包屑導覽" class="text-sm text-gray-600 flex items-center justify-between flex-wrap gap-2 bg-white px-4 py-2.5 rounded border border-ntunhs-border">
+                <div class="flex items-center gap-1.5">
+                    <i class="fa-solid fa-house text-ntunhs-teal text-xs"></i>
+                    <a href="#home" onclick="switchView('home'); return false;" class="hover:text-ntunhs-teal hover:underline">首頁</a>
+                    <span class="text-gray-400">/</span>
+                    <span>師資與實驗室</span>
+                    <span class="text-gray-400">/</span>
+                    <span class="text-ntunhs-teal font-bold">客座教授</span>
+                </div>
+                <button type="button" onclick="switchView('home')"
+                        class="text-xs bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white px-3 py-1 rounded transition-colors cursor-pointer">
+                    <i class="fa-solid fa-arrow-left mr-1"></i>返回首頁
+                </button>
+            </nav>
+
+            <!-- 客座教授主內容區 -->
+            <article class="bg-white border border-ntunhs-border rounded shadow-xs p-5 sm:p-8 space-y-6">
+                <div class="border-b-2 border-gray-200 pb-3.5 flex items-center justify-between flex-wrap gap-2">
+                    <div class="flex items-center gap-3">
+                        <span class="w-1.5 h-7 bg-ntunhs-teal rounded-xs inline-block" aria-hidden="true"></span>
+                        <h2 class="text-xl sm:text-2xl font-bold text-ntunhs-darkTeal">客座教授</h2>
+                    </div>
+                    <span class="text-xs text-gray-500">共 2 位客座教授</span>
+                </div>
+
+                <!-- 客座教授列表容器 -->
+                <div id="visiting-faculty-list" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                    <!-- 由 JavaScript 動態渲染客座教授完整原文資料 -->
+                </div>
+            </article>
+        </div>
+
+    </main>
+
+    <!-- ==================== 3. 頁尾區 (Footer) ==================== -->
+    <footer class="bg-[#2c3539] text-gray-200 border-t-4 border-ntunhs-teal mt-10">
+        <div class="max-w-6xl mx-auto px-4 py-8">
+            <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-6 pb-6 border-b border-gray-600/80">
+                
+                <!-- 左側：聯絡資訊 (完全依照指定文字) -->
+                <div class="space-y-2 text-sm leading-relaxed">
+                    <div class="flex items-center gap-2 text-gray-400 text-xs mb-1">
+                        <a href="#footer-contact" accesskey="Z" title="下方功能區" class="hover:text-white">:::</a>
+                        <span class="font-semibold text-white text-base">國立臺北護理健康大學 資訊管理系</span>
+                    </div>
+                    <p id="footer-contact" class="flex items-start sm:items-center gap-2">
+                        <i class="fa-solid fa-phone text-ntunhs-accent mt-1 sm:mt-0 w-4 text-center"></i>
+                        <span>電話：02-28227101 分機：1221、1222</span>
+                    </p>
+                    <p class="flex items-start sm:items-center gap-2">
+                        <i class="fa-solid fa-shield-halved text-amber-400 mt-1 sm:mt-0 w-4 text-center"></i>
+                        <span>緊急校安專線：02-28214744</span>
+                    </p>
+                    <p class="flex items-start sm:items-center gap-2 flex-wrap">
+                        <i class="fa-solid fa-envelope text-ntunhs-accent mt-1 sm:mt-0 w-4 text-center"></i>
+                        <span>電子信箱：<a href="mailto:ntunhsim@gm.ntunhs.edu.tw" class="hover:text-amber-300 underline decoration-gray-500">ntunhsim@gm.ntunhs.edu.tw</a> <span class="bg-ntunhs-teal text-white text-xs px-1.5 py-0.5 rounded ml-1">MAIL2</span></span>
+                    </p>
+                    <p class="flex items-start sm:items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-ntunhs-accent mt-1 sm:mt-0 w-4 text-center"></i>
+                        <span>地址：112303 臺北市北投區明德路365號學思樓10樓F1034</span>
+                    </p>
+                </div>
+
+                <!-- 右側：瀏覽人次數位方塊計數器 (依頁面動態切換) -->
+                <div class="bg-[#1e2427] p-4 rounded-lg border border-gray-600 shadow-inner self-start md:self-center">
+                    <div class="text-xs text-gray-300 mb-2 flex items-center gap-1.5">
+                        <i class="fa-solid fa-users text-ntunhs-accent"></i>
+                        <span>瀏覽人次</span>
+                    </div>
+                    <div id="visitor-counter-digits" class="flex items-center gap-1 font-mono font-bold text-lg sm:text-xl select-none" aria-label="瀏覽人次 1832363">
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">1</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">8</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">3</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">2</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">3</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">6</span>
+                        <span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">3</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 底部政策連結列與版權宣告 -->
+            <div class="pt-5 flex flex-col sm:flex-row justify-between items-center gap-3 text-xs sm:text-sm text-gray-300">
+                <div class="flex flex-wrap justify-center sm:justify-start items-center gap-2">
+                    <a href="#location" onclick="switchView('location'); return false;" class="hover:text-amber-300 transition-colors">地圖與交通</a>
+                    <span class="text-gray-500 select-none">||</span>
+                    <a href="#pims" onclick="showToast('開啟：個人資料保護管理作業要點'); return false;" class="hover:text-amber-300 transition-colors">個人資料保護管理作業要點</a>
+                    <span class="text-gray-500 select-none">||</span>
+                    <a href="#privacy" onclick="showToast('開啟：隱私權政策聲明'); return false;" class="hover:text-amber-300 transition-colors">隱私權政策聲明</a>
+                </div>
+
+                <div class="text-gray-400 text-center sm:text-right">
+                    © 版權所有國立臺北護理健康大學資訊管理系
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- ==================== 公告與借用明細彈窗 (Announcement / Detail Modal) ==================== -->
+    <div id="announcement-modal" role="dialog" aria-modal="true" aria-labelledby="ann-modal-title"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-xl rounded-lg shadow-2xl border border-ntunhs-border overflow-hidden my-auto">
+            <div class="bg-ntunhs-teal text-white px-5 py-3.5 flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span id="ann-modal-category" class="bg-amber-400 text-ntunhs-darkTeal text-xs font-bold px-2.5 py-0.5 rounded-full">
+                        公告
+                    </span>
+                    <span id="ann-modal-date" class="text-xs sm:text-sm text-teal-100 font-mono">
+                        發布日期：2026-11-29
+                    </span>
+                </div>
+                <button type="button" onclick="closeAnnouncementModal()" aria-label="關閉詳情視窗"
+                        class="text-white/80 hover:text-white p-1.5 rounded hover:bg-ntunhs-darkTeal transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+            <div class="p-5 sm:p-6 space-y-4">
+                <h3 id="ann-modal-title" class="text-base sm:text-lg font-bold text-ntunhs-darkTeal leading-snug border-b border-gray-200 pb-3">
+                    公告標題
+                </h3>
+                <div id="ann-modal-body" class="text-sm text-gray-700 leading-relaxed space-y-2.5">
+                </div>
+                <div class="pt-3 border-t border-gray-200 flex justify-end">
+                    <button type="button" onclick="closeAnnouncementModal()"
+                            class="px-4 py-2 bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white text-sm font-medium rounded transition-colors cursor-pointer">
+                        關閉
+                    </button>
+                </div>
+            </div>
+        </div>
     </div>
-    <p><strong>現場勘驗報告：</strong>牆上掛鐘在打鬥中摔落地面，指針卡死。目擊者聲稱 21:00 後曾聽見巨響，當時掛鐘的<strong>「時針與分針正好完全重疊」</strong>。</p>
-    <a href="https://clock.hle.com.tw/" target="_blank" class="btn-link">開啟互動時鐘模擬器 ↗</a>
-</div>
 
-<!-- 分頁 4：第四關線索 -->
-<div class="panel" id="panel-4">
-    <h2>🧪 證物 #04：暗房緊急中和規範</h2>
-    <div class="evidence-box">
-        <strong>📋 牆上的《暗房緊急處理規範》：</strong><br>
-        「啟動廢液中和槽時，必須嚴格依照<strong>『安全等級由高到低』</strong>的順序倒入對應顏色的試劑：<br>
-        <strong>1️⃣ 危險 ➔ 2️⃣ 警告 ➔ 3️⃣ 注意 ➔ 4️⃣ 安全</strong><br>
-        <em>（警告：試劑瓶僅以顏色區分，色覺異常者嚴禁操作！）</em>」
+    <!-- ==================== F1025 會議室線上借用登記表單彈窗 (Booking Modal) ==================== -->
+    <div id="booking-modal" role="dialog" aria-modal="true" aria-labelledby="booking-modal-title"
+         class="fixed inset-0 z-50 hidden items-center justify-center bg-black/60 backdrop-blur-2xs p-4 overflow-y-auto">
+        <div class="bg-white w-full max-w-lg rounded-lg shadow-2xl border border-ntunhs-border overflow-hidden my-auto">
+            <div class="bg-ntunhs-teal text-white px-5 py-3.5 flex items-center justify-between">
+                <h3 id="booking-modal-title" class="font-bold text-base sm:text-lg flex items-center gap-2">
+                    <i class="fa-regular fa-calendar-plus"></i>
+                    <span>資訊管理系會議室(F1025) 線上借用登記表單</span>
+                </h3>
+                <button type="button" onclick="closeBookingModal()" aria-label="關閉借用表單視窗"
+                        class="text-white/80 hover:text-white p-1.5 rounded hover:bg-ntunhs-darkTeal transition-colors cursor-pointer">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <form id="booking-form" onsubmit="handleBookingSubmit(event)" class="p-5 sm:p-6 space-y-4 text-sm">
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 text-xs p-3 rounded leading-relaxed">
+                    <i class="fa-solid fa-circle-info mr-1 text-amber-600"></i>
+                    提醒：<strong>最晚於使用前二天登記</strong>，系統將登錄於下方 F1025 借用行事曆中；若系辦公室有會議則以系辦優先使用。
+                </div>
+
+                <div id="booking-feedback" class="hidden p-3 rounded text-xs font-medium"></div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="book-name" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 借用人姓名
+                        </label>
+                        <input type="text" id="book-name" required placeholder="例如：王小明"
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal focus:ring-1 focus:ring-ntunhs-teal">
+                    </div>
+                    <div>
+                        <label for="book-role" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 學號 / 職稱
+                        </label>
+                        <input type="text" id="book-role" required placeholder="例如：11314001 / 專任教師"
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal focus:ring-1 focus:ring-ntunhs-teal">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="book-phone" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 聯絡電話 / 分機
+                        </label>
+                        <input type="text" id="book-phone" required placeholder="例如：0912-345-678"
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal focus:ring-1 focus:ring-ntunhs-teal">
+                    </div>
+                    <div>
+                        <label for="book-date" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 借用日期（需提前二天）
+                        </label>
+                        <input type="date" id="book-date" required
+                               class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal focus:ring-1 focus:ring-ntunhs-teal">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3.5">
+                    <div>
+                        <label for="book-start" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 開始時間
+                        </label>
+                        <select id="book-start" required class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal">
+                            <option value="08:00">08:00</option>
+                            <option value="09:00" selected>09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00">12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="book-end" class="block font-medium text-gray-700 mb-1">
+                            <span class="text-red-600">*</span> 結束時間
+                        </label>
+                        <select id="book-end" required class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal">
+                            <option value="09:00">09:00</option>
+                            <option value="10:00">10:00</option>
+                            <option value="11:00">11:00</option>
+                            <option value="12:00" selected>12:00</option>
+                            <option value="13:00">13:00</option>
+                            <option value="14:00">14:00</option>
+                            <option value="15:00">15:00</option>
+                            <option value="16:00">16:00</option>
+                            <option value="17:00">17:00</option>
+                            <option value="18:00">18:00</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="book-purpose" class="block font-medium text-gray-700 mb-1">
+                        <span class="text-red-600">*</span> 借用事由
+                    </label>
+                    <input type="text" id="book-purpose" required placeholder="例如：畢業專題小組討論 / 研究生論文進度報告"
+                           class="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:border-ntunhs-teal focus:ring-1 focus:ring-ntunhs-teal">
+                </div>
+
+                <div class="pt-3 border-t border-gray-200 flex items-center justify-end gap-2.5">
+                    <button type="button" onclick="closeBookingModal()"
+                            class="px-4 py-2 border border-gray-300 text-gray-700 hover:bg-gray-100 rounded font-medium transition-colors cursor-pointer">
+                        取消
+                    </button>
+                    <button type="submit"
+                            class="bg-ntunhs-teal hover:bg-ntunhs-darkTeal text-white font-bold py-2 px-5 rounded shadow-sm transition-colors cursor-pointer">
+                        送出借用登記
+                    </button>
+                </div>
+            </form>
+        </div>
     </div>
-    <h3>🔍 實驗台上的四瓶試劑紀錄</h3>
-    <table>
-        <tr>
-            <th>試劑液體顏色</th>
-            <th>瓶身警示標籤</th>
-            <th>對應等級</th>
-        </tr>
-        <tr>
-            <td><strong style="color:#38bdf8;">藍色試劑</strong></td>
-            <td>🛡️ 盾牌標誌</td>
-            <td>安全（穩定劑）</td>
-        </tr>
-        <tr>
-            <td><strong style="color:#c084fc;">紫色試劑</strong></td>
-            <td>☠️ 骷髏標誌</td>
-            <td>危險（強效中和）</td>
-        </tr>
-        <tr>
-            <td><strong style="color:#fb923c;">橘色試劑</strong></td>
-            <td>⚠️ 驚嘆號標誌</td>
-            <td>警告（催化劑）</td>
-        </tr>
-        <tr>
-            <td><strong style="color:#f87171;">紅色試劑</strong></td>
-            <td>🔥 火焰標誌</td>
-            <td>注意（助燃緩衝）</td>
-        </tr>
-    </table>
-    <p style="font-size:0.85rem; color:var(--text-muted); margin-top:12px;">* 請根據規範順序（危險 ➔ 警告 ➔ 注意 ➔ 安全），寫出對應的四個顏色（例如：紅黃藍綠），返回 LINE 輸入。</p>
-</div>
 
-<script>
-    // 讀取網址參數 ?stage=1~4（預設為 4 方便你測試，正式上線可改為 1）
-    const urlParams = new URLSearchParams(window.location.search);
-    const currentStage = parseInt(urlParams.get('stage')) || 4;
-    document.getElementById('stage-badge').innerText = `解鎖進度：第 ${currentStage} 關`;
+    <!-- 頁面輕量提示 Toast (取代 alert) -->
+    <div id="toast-notification" role="status" aria-live="polite"
+         class="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 hidden bg-gray-900/90 text-white text-sm px-5 py-2.5 rounded-full shadow-lg">
+    </div>
 
-    // 鎖定尚未到達的關卡分頁
-    for (let i = 1; i <= 4; i++) {
-        if (i > currentStage) {
-            const btn = document.getElementById(`btn-${i}`);
-            btn.classList.add('locked');
-            btn.innerText = `🔒 尚未解鎖`;
+    <!-- ==================== JavaScript 資料與互動邏輯 ==================== -->
+    <script>
+        // 完整五個頁籤之公告資料庫（字字完全一致）
+        const ANNOUNCEMENTS_DATA = {
+            all: {
+                label: '全部公告',
+                items: [
+                    { date: '2026-11-24', title: '[轉知一零四資訊科技股份有限公司函]「2026實習打工故事競賽」活動' },
+                    { date: '2026-11-20', title: '[轉知財團法人中華民國電腦技能基金會函]「2026 ICDL 資訊安全能力競賽」活動' },
+                    { date: '2026-11-12', title: '[轉知臺灣港務股份有限公司函]「116年度招募說明會」活動' },
+                    { date: '2026-11-10', title: '[轉知中華民國電子競技運動協會函]「EAS全民電子競技運動聯賽」活動' },
+                    { date: '2026-11-10', title: '[轉知龍華科技大學函]「交通AI工作坊」及「交通安全AI巡守隊-全國黑客松競賽」活動' },
+                    { date: '2026-11-10', title: '[轉知財團法人育秀教育基金會書函]「第24屆育秀盃創意獎」活動' },
+                    { date: '2026-11-05', title: '[轉知廣亞學校財團法人育達科技大學函]「上銀機械手臂模擬工科技藝競賽研習（模擬工科賽操作實務）」活動' },
+                    { date: '2026-11-05', title: '[轉知國立清華大學函]「2027 Fun AI Camp」活動' },
+                    { date: '2026-10-30', title: '[轉知中國文化大學函]「第三十一屆國際資訊管理暨實務研討會(IMP 2026)」活動' },
+                    { date: '2026-10-28', title: '[轉知東南科技大學函]「生成式AI結合電腦輔助設計製造競賽」活動' },
+                    { date: '2026-10-20', title: '[轉知實踐大學函]「國手帶你打GameDay」活動' },
+                    { date: '2026-10-20', title: '[轉知崑山科技大學函]「2026全國智慧科技創客挑戰賽」活動' },
+                    { date: '2026-10-20', title: '[轉知實踐大學函]「AWS Community Day Taiwan 2026」活動' },
+                    { date: '2026-10-20', title: '[轉知城市學校財團法人臺北城市科技大學函]「2026全國智慧型自走車競賽」活動' },
+                    { date: '2026-10-20', title: '[轉知龍華科技大學函]「2026全國資訊管理前瞻技術論文暨專題競賽」活動' },
+                    { date: '2026-10-20', title: '[轉知國立臺灣師範大學函]「鏈結未來．智慧產業創新成果發表會」活動' }
+                ]
+            },
+            admin: {
+                label: '行政公告',
+                items: [
+                    { date: '2025-06-17', title: '《國立臺北護理健康大學114 學年度第⼀學期註冊通知》' },
+                    { date: '2025-03-10', title: '[資管週活動公告] 114/3/24至114/3/28辦理資管週講座歡迎踴躍參與' },
+                    { date: '2025-02-17', title: '1132少修申請相關流程(限本系大四生)' },
+                    { date: '2024-08-14', title: '本系113/8/27(二)舉辦「新生輕鬆銜接大學生活」一日課程，歡迎報名' },
+                    { date: '2024-06-26', title: '徵稿延長至7/28「2024年國際醫學資訊聯合研討會(JCMIT2024)暨次世代亞太醫療主管高峰會」持續徵稿中' },
+                    { date: '2024-05-17', title: '[講座取消通知]5/20(一)16：00「資管週講座活動-主題：大數據之智慧醫療產業發展」已取消' },
+                    { date: '2024-03-25', title: '[轉知學生輔導中心通知]請碩士班學生於5/10前填寫導生互動意見調查問卷' },
+                    { date: '2024-03-12', title: '實習專區' },
+                    { date: '2024-02-19', title: '112(2)少修申請相關流程(限大四生，若欲申請，務必於期限內完成)' },
+                    { date: '2023-09-18', title: '[轉知教務處公告]112學年度第一學期通識中心加開當學期畢業生及延畢生英語測驗分析課程(1120918公告)' },
+                    { date: '2023-07-11', title: '[轉知經管組通知]本校(校本部)各大樓門禁系統將於112年7月20日(四)18:00起至7月21日(五)期間暫停服務' },
+                    { date: '2023-06-19', title: '[轉知教務處通知]研究生學位論文原創性比對檢核表填寫教學' },
+                    { date: '2023-06-14', title: '[轉知教務處通知]112學年度第1學期選課行事曆' },
+                    { date: '2023-05-03', title: '[轉知學生輔導中心通知]請碩士班學生於5/12前填寫導生互動意見調查問卷' },
+                    { date: '2023-03-24', title: '資管週活動自3/27至4/12多場專題演講歡迎踴躍參與' },
+                    { date: '2023-03-23', title: 'AppWorks School 校園巡迴工作坊' }
+                ]
+            },
+            admission: {
+                label: '招生公告',
+                items: [
+                    { date: '2025-04-21', title: '114學年度甄選入學- 術科實作考試公告甄試日期114年06月22日星期日' },
+                    { date: '2024-10-21', title: '國際扶輪3482地區【免費】創業輔導與【有獎】競賽活動' },
+                    { date: '2024-08-14', title: '本系113/8/27(二)舉辦「新生輕鬆銜接大學生活」一日課程，歡迎報名' },
+                    { date: '2022-09-07', title: '昆士蘭科技大學QUT 與北護資管雙學位簡章' },
+                    { date: '2022-08-18', title: '【資管系辦公室公告】111/8/25(四)舉辦新生-輕鬆銜接大學生活一日課程歡迎報名' },
+                    { date: '2022-04-22', title: '澳洲QUT昆士蘭科技大學資訊管理雙學位課程(2+2 雙學士計畫)' }
+                ]
+            },
+            activity: {
+                label: '活動公告',
+                items: [
+                    { date: '2026-11-24', title: '[轉知財團法人資訊工業策進會函]「End-to-End Multi-Node Agentic AI Acceleration 端到端分散式代理AI 加速技術研討會」活動' },
+                    { date: '2026-11-24', title: '[轉知一零四資訊科技股份有限公司函]「2026實習打工故事競賽」活動' },
+                    { date: '2026-11-20', title: '[轉知財團法人中華民國電腦技能基金會函]「2026 ICDL 資訊安全能力競賽」活動' },
+                    { date: '2026-11-12', title: '[轉知財團法人資訊工業策進會函]「CyberDay 2026資安產業日」與「2026沙崙資安新秀大賽」活動' },
+                    { date: '2026-11-12', title: '[轉知臺灣港務股份有限公司函]「116年度招募說明會」活動' },
+                    { date: '2026-11-10', title: '[轉知中華民國電子競技運動協會函]「EAS全民電子競技運動聯賽」活動' },
+                    { date: '2026-11-10', title: '[轉知教育部函]「臺灣教育科技展【教育聯合展區】」活動' },
+                    { date: '2026-11-10', title: '[轉知新北市政府經濟發展局函]「2026亞洲電子競技公開賽」活動' },
+                    { date: '2026-11-10', title: '[轉知龍華科技大學函]「交通AI工作坊」及「交通安全AI巡守隊-全國黑客松競賽」活動' },
+                    { date: '2026-11-10', title: '[轉知財團法人育秀教育基金會書函]「第24屆育秀盃創意獎」活動' },
+                    { date: '2026-11-05', title: '[轉知財團法人開放文化基金會函]「2027 年SITCON 學生計算機年會」活動' },
+                    { date: '2026-11-05', title: '[轉知國家海洋研究院函]「2026第四屆諾大師海洋大數據競賽」決賽及「第五屆海洋永續論壇」活動' },
+                    { date: '2026-11-05', title: '[轉知廣亞學校財團法人育達科技大學函]「上銀機械手臂模擬工科技藝競賽研習（模擬工科賽操作實務）」活動' },
+                    { date: '2026-11-05', title: '[轉知國立清華大學函]「2027 Fun AI Camp」活動' },
+                    { date: '2026-10-30', title: '[轉知國立虎尾科技大學函]「QUIC技術運用於網站及應用研習課程」活動' },
+                    { date: '2026-10-30', title: '[轉知中國文化大學函]「第三十一屆國際資訊管理暨實務研討會(IMP 2026)」活動' }
+                ]
+            },
+            recruit: {
+                label: '徵才公告',
+                items: [
+                    { date: '2025-11-04', title: '[轉知臺大醫院北護分院徵才公告] 專案研究助理徵才' },
+                    { date: '2025-06-24', title: '[徵才] 「JenJan真站電商衛星倉儲物流- 網頁前端研發人員X 儲備幹部」' },
+                    { date: '2024-12-24', title: '[徵才] 馬雅資訊股份有限公司醫療資訊系統工程師' },
+                    { date: '2024-11-26', title: '[徵才] 亞得利短期職缺預計113/12/2-114/3/31' },
+                    { date: '2024-02-07', title: '[轉知臺北市立聯合醫院函]本院招募資訊程式設計專長人才(自即日起至113年2月20日止，以郵戳為憑)' },
+                    { date: '2023-08-23', title: '【徵才】耀聖資訊科技股份有限公司-PHP 工程師(Laravel)、網站前端工程師' },
+                    { date: '2023-05-29', title: '【徵才】臺北市立聯合醫院-資訊中心員四級(約用)助理管理師(程式設計) 截止日期：112/06/15' },
+                    { date: '2023-03-23', title: 'AppWorks School 校園巡迴工作坊' },
+                    { date: '2023-02-22', title: '[轉知臺北市立聯合醫院函]本院提供在學學生申請來院實習之機會，歡迎貴校各科系所申請' },
+                    { date: '2022-11-07', title: '軟體工程師免費職涯發展說明會11/8台大綜合教學館4樓18:30~20:00' },
+                    { date: '2022-09-07', title: '昆士蘭科技大學QUT 與北護資管雙學位簡章' },
+                    { date: '2022-07-18', title: '【徵才】博暉科技，熱烈招募應屆畢業生、新鮮人！' },
+                    { date: '2022-06-29', title: '【徵才】臺北榮總口腔醫學部-專任研究助理' },
+                    { date: '2022-06-23', title: '【徵才】觀智宅科技股份有限公司- 智慧宅行動程式設計師(Android 與IOS )' },
+                    { date: '2022-05-23', title: '[轉知桃園市立美術館函]111年實習生召募相關辦法' },
+                    { date: '2022-05-19', title: '【徵才】大同醫護公司-長期實習生' }
+                ]
+            }
+        };
+
+        let activeTabKey = 'all';
+
+        // 切換公告頁籤
+        function switchAnnouncementTab(tabKey) {
+            activeTabKey = tabKey;
+            const categoryData = ANNOUNCEMENTS_DATA[tabKey];
+            if (!categoryData) return;
+
+            // 更新頁籤樣式
+            document.querySelectorAll('.announcement-tab').forEach(btn => {
+                const isTarget = btn.id === `tab-${tabKey}`;
+                btn.setAttribute('aria-selected', isTarget ? 'true' : 'false');
+                if (isTarget) {
+                    btn.className = 'announcement-tab px-4 py-2.5 text-sm sm:text-base font-bold rounded-t border-t-2 border-x border-ntunhs-teal bg-white text-ntunhs-teal -mb-px cursor-pointer transition-colors';
+                } else {
+                    btn.className = 'announcement-tab px-4 py-2.5 text-sm sm:text-base font-medium rounded-t border-t-2 border-x border-transparent text-gray-600 hover:text-ntunhs-teal hover:bg-white/60 cursor-pointer transition-colors';
+                }
+            });
+
+            // 渲染列表
+            const listEl = document.getElementById('announcement-list');
+            listEl.innerHTML = '';
+
+            categoryData.items.forEach(item => {
+                const li = document.createElement('li');
+                li.className = 'py-2.5 sm:py-3 px-2 hover:bg-ntunhs-lightTeal/50 transition-colors flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 sm:gap-4 group';
+
+                const linkBtn = document.createElement('button');
+                linkBtn.type = 'button';
+                linkBtn.className = 'text-left text-sm sm:text-[15px] text-gray-800 group-hover:text-ntunhs-teal leading-relaxed flex items-start gap-2 cursor-pointer focus:outline-none focus:underline';
+                linkBtn.onclick = () => openAnnouncementDetail(item.title, item.date, categoryData.label);
+
+                const bullet = document.createElement('span');
+                bullet.className = 'text-ntunhs-teal text-xs mt-1.5 shrink-0';
+                bullet.innerHTML = '<i class="fa-solid fa-caret-right"></i>';
+
+                const titleSpan = document.createElement('span');
+                titleSpan.textContent = item.title;
+
+                linkBtn.appendChild(bullet);
+                linkBtn.appendChild(titleSpan);
+
+                const dateSpan = document.createElement('span');
+                dateSpan.className = 'text-xs sm:text-sm text-gray-500 font-mono shrink-0 pl-4 sm:pl-0';
+                dateSpan.textContent = item.date;
+
+                li.appendChild(linkBtn);
+                li.appendChild(dateSpan);
+                listEl.appendChild(li);
+            });
         }
-    }
 
-    function switchTab(tabIndex) {
-        if (tabIndex > currentStage) {
-            alert('⚠️ 權限不足！請先在 LINE 偵探終端解開目前的謎題，才能解鎖此區域的線索。');
-            return;
+        // 點擊「更多...」
+        function handleMoreClick(event) {
+            event.preventDefault();
+            const label = ANNOUNCEMENTS_DATA[activeTabKey]?.label || '公告';
+            showToast(`正在檢視「${label}」完整列表`);
         }
-        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-        document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
-        document.getElementById(`btn-${tabIndex}`).classList.add('active');
-        document.getElementById(`panel-${tabIndex}`).classList.add('active');
-    }
 
-    // 預設自動切換到玩家目前最新解鎖的分頁
-    if (currentStage >= 1 && currentStage <= 4) {
-        switchTab(currentStage);
-    }
+        function escapeHtml(value) {
+            return String(value)
+                .replaceAll('&', '&amp;')
+                .replaceAll('<', '&lt;')
+                .replaceAll('>', '&gt;')
+                .replaceAll('"', '&quot;')
+                .replaceAll("'", '&#039;');
+        }
 
-    // 筆記本翻頁功能
-    const pages = [
-        "<strong>2026/10/15 實驗紀錄</strong><br><br>基因修復序列第 42 次測試成功！只要再完成最後的臨床數據驗證，這項技術就能拯救無數罕見疾病患者。",
-        "<strong>2026/10/28 備忘錄</strong><br><br>最近伺服器總是在深夜出現異常下載流量，難道實驗室裡有內鬼？我必須加強門禁權限控管。",
-        "<strong>2026/11/01 深夜（字跡潦草且沾有血跡）</strong><br><br>「我已經查出背叛者了！當真相被掩蓋時，唯有 <strong>[本專案英文代號]</strong> 才能守護秘密。」<br><br><em>（提示：請回憶本專案的 7 個英文字母名稱）</em>"
-    ];
-    let currentPage = 0;
-    function renderPage() {
-        document.getElementById('notebook-content').innerHTML = pages[currentPage];
-        document.getElementById('page-indicator').innerText = `第 ${currentPage + 1} / ${pages.length} 頁`;
-    }
-    function changePage(dir) {
-        currentPage = Math.max(0, Math.min(pages.length - 1, currentPage + dir));
-        renderPage();
-    }
-    renderPage();
-</script>
+        function generateAnnouncementDescription(title, category) {
+            const text = title.toLowerCase();
 
+            if (text.includes('競賽') || text.includes('競技') || text.includes('競逐') || text.includes('創意獎') || text.includes('競賽') || text.includes('黑客松') || text.includes('gameday')) {
+                return `本公告說明「${title}」之競賽或發表活動。參與者應依附件確認參賽資格、報名方式、作品規格、初賽與決賽時程，以及獎勵或證明文件申請方式。`;
+            }
+            if (text.includes('徵才') || text.includes('招募') || text.includes('職缺') || text.includes('徵人才') || text.includes('徵選')) {
+                return `本公告公布「${title}」相關職缺或實習徵選資訊。應徵者請依附件確認工作地點、職務內容、資格條件、應徵文件、截止日期及聯絡窗口。`;
+            }
+            if (text.includes('研討會') || text.includes('研習') || text.includes('工作坊') || text.includes('講座') || text.includes('說明會') || text.includes('論壇') || text.includes('高峰會') || text.includes('camp')) {
+                return `本公告通知「${title}」之研習或說明活動。欲參加者請留意報名期限、活動時間地點、線上或實體參與方式，以及是否需要事前登記或繳交資料。`;
+            }
+            if (text.includes('註冊')) {
+                return `本公告為「${title}」，提供新學期註冊作業所需之繳費、選課、學籍及相關流程提醒；在校生應依公告期限完成各項事項。`;
+            }
+            if (text.includes('少修') || text.includes('畢業')) {
+                return `本公告說明「${title}」的申請資格、申請表件、審核流程及截止期限。符合條件之大四學生應依公告內容向系辦提交申請。`;
+            }
+            if (text.includes('實習') || text.includes('專區')) {
+                return `本公告整理「${title}」相關實習資訊，包括申請資格、實習機構、申請書件、面試或媒合流程及諮詢方式。`;
+            }
+            if (text.includes('選課') || text.includes('課程') || text.includes('畢業生') || text.includes('英語測驗')) {
+                return `本公告提供「${title}」的課程或選課注意事項。學生應依指定期限、課程規定及系辦通知完成相關作業。`;
+            }
+            if (text.includes('論文') || text.includes('計畫書') || text.includes('原創性')) {
+                return `本公告說明「${title}」之論文程序與提交要求。學生應依規定準備計畫書、檔案或檢核資料，並留意口試或繳交時限。`;
+            }
+            if (text.includes('甄選') || text.includes('招生') || text.includes('雙學位')) {
+                return `本公告提供「${title}」相關招生或甄選資訊。報名者請核對報名資格、考試科目、術科或面試時間、繳件項目及錄取規則。`;
+            }
+            if (text.includes('徵稿')) {
+                return `本公告通知「${title}」之論文或作品徵稿事項。投稿者應依徵稿須知確認主題範圍、格式、截稿日、審查流程及投稿管道。`;
+            }
+            if (text.includes('取消通知') || text.includes('取消')) {
+                return `本公告為「${title}」，用於通知原定活動或課程取消或異動。欲參加之師生請依系辦後續公告或通知調整行程。`;
+            }
+            if (text.includes('門禁') || text.includes('暫停服務')) {
+                return `本公告通知「${title}」的校園或場域服務異動。師生在服務暫停期間請配合替代措施並留意恢復時間。`;
+            }
+            if (text.includes('調查') || text.includes('意見')) {
+                return `本公告邀請師生參與「${title}」相關調查或意見回饋。請於指定期限內依公告連結或表單完成填寫。`;
+            }
+
+            if (category === '行政公告') {
+                return `本公告為「${title}」，屬於行政與學務相關事項。師生請依公告附件或系辦通知確認申請流程、繳交期限及聯絡方式。`;
+            }
+            if (category === '招生公告') {
+                return `本公告公布「${title}」相關招生訊息。考生請確認報名資格、考試或申請時程、繳交文件及公告連結。`;
+            }
+            if (category === '活動公告') {
+                return `本公告介紹「${title}」活動內容與參與方式。有意參加者請查閱附件中的報名規定、活動時間地點及聯絡窗口。`;
+            }
+            if (category === '徵才公告') {
+                return `本公告介紹「${title}」徵才或實習機會。應徵者請依附件確認職務需求、資格條件、應徵方式及截止日期。`;
+            }
+
+            return `本公告提供「${title}」的最新資訊。詳細內容、附件及處理時限請參閱相關公告或洽詢資訊管理系辦公室。`;
+        }
+
+        // 開啟公告詳情彈窗
+        function openAnnouncementDetail(title, date, category) {
+            const modal = document.getElementById('announcement-modal');
+            const catEl = document.getElementById('ann-modal-category');
+            const dateEl = document.getElementById('ann-modal-date');
+            const titleEl = document.getElementById('ann-modal-title');
+            const bodyEl = document.getElementById('ann-modal-body');
+
+            if (!modal || !catEl || !dateEl || !titleEl || !bodyEl) return;
+
+            catEl.textContent = category;
+            dateEl.textContent = `發布日期：${date}`;
+            titleEl.textContent = title;
+            const description = generateAnnouncementDescription(title, category);
+            bodyEl.innerHTML = `
+                <p><strong>主旨：</strong>${escapeHtml(title)}</p>
+                <p><strong>說明：</strong>${escapeHtml(description)}</p>
+                <p class="mt-3 text-sm text-gray-600">詳細簡章、附件與報名方式請參閱國立臺北護理健康大學資訊管理系公告，或洽詢系辦（電話：02-28227101 分機 1221、1222）。</p>
+            `;
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeAnnouncementModal() {
+            const modal = document.getElementById('announcement-modal');
+            if (!modal) return;
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        // 各頁面瀏覽人次對照表
+        const PAGE_VISITOR_COUNTS = {
+            home: '1832363',
+            intro: '828474',
+            location: '833090',
+            venue: '819999',
+            fulltime: '829786',
+            adjunct: '831810',
+            visiting: '834000'
+        };
+
+        // 專任教師完整資料庫 (412-1054-147.php)
+        const FULLTIME_FACULTY_DATA = [
+            {
+                name: '徐建業博士 Dr. Chien-Yeh Hsu',
+                shortName: '徐建業',
+                title: '終身特聘教授 Lifetime Distinguished Professor',
+                education: '美國俄亥俄州立大學語言與聽覺科學博士 Ph.D. in Speech and Hearing Science, The Ohio State University, USA',
+                email: 'cyhsu@ntunhs.edu.tw',
+                ext: '1226、1232',
+                specialty: '數位信號處理、語音信號處理及認知、生物醫學資訊、健康管理雲端應用、生物醫學研究資料庫 Digital Signal Processing; Speech Signal Processing and Cognition; Biomedical Informatics; Cloud Applications for Health Management; Biomedical Research Databases',
+                lab: '健康雲端數據模擬分析實驗室 Health Cloud Data Simulation and Analysis Lab',
+                labSlides: '健康雲端數據模擬分析實驗室介紹 Introduction to the Health Cloud Data Simulation and Analysis Lab'
+            },
+            {
+                name: '祝國忠博士 Dr. Kuo-Chung Chu',
+                shortName: '祝國忠',
+                title: '終身特聘教授 Lifetime Distinguished Professor',
+                education: '國立臺灣大學資訊管理學研究所博士 Ph.D. in Information Management, National Taiwan University',
+                email: 'kcchu@ntunhs.edu.tw',
+                ext: '1227',
+                specialty: '巨量資料分析、醫療決策分析、健康照護資訊系統、電腦輔助醫療系統與技術、系統模式化及模擬 Big Data Analytics; Medical Decision Analysis; Healthcare Information Systems; Computer-Aided Medical Systems and Technologies; System Modeling and Simulation',
+                lab: '巨量資料決策分析實驗室 Big Data Decision Analytics Lab',
+                labSlides: '巨量資料決策分析實驗室介紹 Introduction to the Big Data Decision Analytics Lab'
+            },
+            {
+                name: '洪論評博士 Dr. Lun-Ping Hung',
+                shortName: '洪論評',
+                title: '教授兼健康科技學院院長 Professor and Dean, College of Health Technology',
+                education: '淡江大學資訊工程博士 Ph.D. in Computer Science and Information Engineering, Tamkang University',
+                email: 'lunping@ntunhs.edu.tw',
+                ext: '1200、1228',
+                specialty: '智慧型學習系統、遠距教學、推薦系統、醫療資訊學、移動醫療應用 Intelligent Learning Systems; Distance Learning; Recommender Systems; Medical Informatics; Mobile Health Applications',
+                lab: '健康照護物聯網實驗室 Healthcare IoT Lab',
+                labSlides: '健康照護物聯網實驗室介紹 Introduction to the Healthcare IoT Lab'
+            },
+            {
+                name: '林東正博士 Dr. Tung-Cheng Lin',
+                shortName: '林東正',
+                title: '教授 Professor',
+                education: '國立臺北大學企業管理學系博士 Ph.D. in Business Administration, National Taipei University',
+                email: 'tungcheng@ntunhs.edu.tw',
+                ext: '1229',
+                specialty: '資訊行為、數位轉型、碳盤查與ESG Information Behavior; Digital Transformation; Carbon Inventory and ESG',
+                lab: '資訊行為實驗室 Information Behavior Lab',
+                labSlides: '資訊行為實驗室介紹 Introduction to the Information Behavior Lab'
+            },
+            {
+                name: '陳彥宏博士 Dr. Yen-Hung Chen',
+                shortName: '陳彥宏',
+                title: '教授兼系主任 Professor and Chair',
+                education: '臺灣科技大學資訊管理博士 Ph.D. in Information Management, National Taiwan University of Science and Technology',
+                email: 'yenhung@ntunhs.edu.tw',
+                ext: '1235、1220',
+                specialty: '國家政策/企業策略議程規畫與評估、網路通訊協定設計與效能評估 National Policy / Corporate Strategy Agenda Planning and Evaluation; Network Protocol Design and Performance Evaluation',
+                lab: '網路事務實驗室 Network Affairs Lab',
+                labSlides: '網路事務實驗室介紹 Introduction to the Network Affairs Lab'
+            },
+            {
+                name: '連中岳博士 Dr. Chung-Yueh Lien',
+                shortName: '連中岳',
+                title: '副教授 Associate Professor',
+                education: '國立陽明大學醫學工程研究所博士 Ph.D. in Biomedical Engineering, National Yang-Ming University',
+                email: 'chungyueh@ntunhs.edu.tw',
+                ext: '1230',
+                specialty: '醫學資訊系統、醫學影像儲存及傳輸系統(PACS)、醫學資訊通訊標準、資訊安全 Medical Information Systems; Picture Archiving and Communication Systems (PACS); Medical Informatics Communication Standards; Information Security',
+                lab: '影像資訊學實驗室 Imaging Informatics Lab',
+                labSlides: '影像資訊學實驗室介紹 Introduction to the Imaging Informatics Lab'
+            },
+            {
+                name: '林良憲博士 Dr. Liang-Hsien Lin',
+                shortName: '林良憲',
+                title: '副教授 Associate Professor',
+                education: '國立成功大學工業與資訊管理系博士 Ph.D. in Industrial and Information Management, National Cheng Kung University',
+                email: 'lianghsien@ntunhs.edu.tw',
+                ext: '1234',
+                specialty: '小樣本學習理論、資料增量學習、深度學習 Small-Sample Learning Theory; Incremental Data Learning; Deep Learning',
+                lab: '小樣本學習實驗室 Small-Sample Learning Lab',
+                labSlides: '小樣本學習實驗室介紹 Introduction to the Small-Sample Learning Lab'
+            },
+            {
+                name: '陳亮均博士 Dr. Liang-Chun Chen',
+                shortName: '陳亮均',
+                title: '副教授 Associate Professor',
+                education: '國立臺灣科技大學資訊管理系博士 Ph.D. in Information Management, National Taiwan University of Science and Technology',
+                email: 'liangchun@ntunhs.edu.tw',
+                ext: '1238',
+                specialty: '人工智慧整合與應用、遊戲式設計、數位學習 AI Integration and Applications; Game-Based Design; Digital Learning',
+                lab: '照護管理與資料科學實驗室 Care Management and Data Science Lab',
+                labSlides: '照護管理與資料科學實驗室介紹 Introduction to the Care Management and Data Science Lab'
+            },
+            {
+                name: '吳承翰博士 Dr. Cheng-Han Wu',
+                shortName: '吳承翰',
+                title: '助理教授 Assistant Professor',
+                education: '國立陽明大學腦科學研究所博士 Ph.D. in Brain Science, National Yang-Ming University',
+                email: 'chenghan@ntunhs.edu.tw',
+                ext: '1237',
+                specialty: '生醫訊號分析、睡眠醫學、物聯網、醫用電子、醫學資訊系統 Biomedical Signal Analysis; Sleep Medicine; Internet of Things (IoT); Medical Electronics; Medical Information Systems',
+                lab: '睡眠科學與科技實驗室 Sleep Science and Technology Lab',
+                labSlides: '睡眠科學與科技實驗室介紹 Introduction to the Sleep Science and Technology Lab'
+            },
+            {
+                name: '陳巧珊博士 Dr. Chiao-Shan Chen',
+                shortName: '陳巧珊',
+                title: '助理教授 Assistant Professor',
+                education: '國立台灣科技大學資訊管理博士 Ph.D. in Information Management, National Taiwan University of Science and Technology',
+                email: 'chiaoshan@ntunhs.edu.tw',
+                ext: '1231',
+                specialty: '資訊技術地圖與趨勢分析/ 人工智慧技術與應用/ 新興科技整合與創新/ 健保資料庫分析與應用 IT Roadmapping and Trend Analysis; AI Technologies and Applications; Emerging Technology Integration and Innovation; National Health Insurance Database Analysis and Applications',
+                lab: '資訊管理實驗室 Information Management Lab',
+                labSlides: '資訊管理實驗室介紹 Introduction to the Information Management Lab'
+            }
+        ];
+
+        // 兼任老師完整資料庫 (412-1054-4286.php)
+        const ADJUNCT_FACULTY_DATA = [
+            {
+                name: '張力允老師',
+                education: '華梵大學機電工程學系博士',
+                experience: '財團法人中華民國國家資訊基本建設產業發展協進會專案經理',
+                current: '國立臺北護理健康大學電子計算機中心網路組組長'
+            },
+            {
+                name: '黃遵誠老師',
+                education: '中國醫藥學院醫務管理研究所碩士',
+                experience: '新光醫院外科暨神經外科醫師',
+                current: '臺北市立聯合醫院副總院長'
+            },
+            {
+                name: '洪素英老師',
+                education: '臺北大學商學院企業管理學博士、臺北護理學院醫護管理學碩士、臺北醫學院護理學士',
+                experience: '臺北護理健康大學健康事業管理系及資訊管理系兼任講師、行政院衛生署臺北醫院護理長、國立台灣大學醫學院附設醫院護理師',
+                current: '衛生福利部臺北醫院管理中心院聘副主任/公職護理師學歷：國立政治大學國家發展研究所博士'
+            },
+            {
+                name: '林劍秋老師',
+                education: '國立政治大學國家發展研究所博士',
+                experience: '財團法人資訊工業策進會國際處創新總監、新北市政府經濟發展局專門委員',
+                current: '財團法人資訊工業策進會科技政策研究中心研究總監'
+            },
+            {
+                name: '陳宏亮老師',
+                education: '清華大學計算機管理決策研究所碩士',
+                experience: '國立臺北護理健康大學資管系講師',
+                current: ''
+            },
+            {
+                name: '郭振宗老師',
+                education: '國立高雄第一科技大學工程科技研究所博士',
+                experience: '臺中榮民總醫院資訊室高級分析師兼組長',
+                current: '臺北榮民總醫院資訊室主任'
+            },
+            {
+                name: '王正航老師',
+                education: '元智大學資訊工程博士',
+                experience: '東貝光電科技股份有限公司資訊部顧問，產線MES 自動化系統',
+                current: ''
+            },
+            {
+                name: '張顯洋老師',
+                education: '美國猶他大學醫療資訊博士',
+                experience: '慈濟基金會資訊處主任、慈濟大學副教',
+                current: ''
+            },
+            {
+                name: '蔡坤孝老師',
+                education: '淡江大學資訊工程博士',
+                experience: '國立臺北護理健康大學資訊管理系兼任助理教授',
+                current: ''
+            },
+            {
+                name: '蔡維河老師',
+                education: '國立台灣大學公共衛生學院公共衛生學博士',
+                experience: '國立臺北護理健康大學健康事業管理系專任教師',
+                current: '社團法人中華健康文化管理學會理事長淡江大學資訊工程博士'
+            },
+            {
+                name: '黃純文老師',
+                education: '台灣大學醫療機構管理研究所碩士',
+                experience: '三軍總醫院資訊中心程式設計師、振興醫療財團法人振興醫院資訊室主任',
+                current: '振興醫療財團法人振興醫院院本部高專'
+            },
+            {
+                name: '文郁老師',
+                education: '國立臺北大學會計所碩士',
+                experience: '德明財經科技大學兼任講師',
+                current: '遨遊天下旅行社股份有限公司業務部兼任經理'
+            },
+            {
+                name: '楊岳老師',
+                education: '國立成功大學工業設計研究所碩士',
+                experience: '1.中國文化大學資管系、二專資管、數位媒體學程、進學企管、二專企管、休閒管理學程授課教師\n2.經濟部中小企業處中小企業資訊化諮詢及診斷輔導顧問師\n3.經濟部中小企業處中小企業網路學習計畫數位學習輔導顧問\n4.經濟部中小企業處創業圓夢計畫創業顧問',
+                current: '和宙開發股份有限公司網路事業部執行副總'
+            }
+        ];
+
+        function renderFulltimeFaculty() {
+            const container = document.getElementById('fulltime-faculty-list');
+            if (!container) return;
+
+            container.innerHTML = FULLTIME_FACULTY_DATA.map((prof, idx) => `
+                <div class="border border-ntunhs-border rounded-lg bg-[#fcfdfd] hover:border-ntunhs-teal transition-colors overflow-hidden shadow-2xs">
+                    <div class="p-4 sm:p-6 flex flex-col md:flex-row gap-5">
+                        <!-- 教師照片識別卡 -->
+                        <div class="w-full md:w-40 shrink-0 flex flex-col items-center">
+                            <div class="w-32 h-40 md:w-36 md:h-44 rounded border border-gray-300 bg-gradient-to-b from-ntunhs-lightTeal to-gray-100 flex flex-col items-center justify-center text-ntunhs-teal shadow-inner p-3 text-center">
+                                <i class="fa-solid fa-user-tie text-4xl mb-2 text-ntunhs-teal/80"></i>
+                                <span class="font-bold text-sm text-ntunhs-darkTeal">${prof.shortName}</span>
+                                <span class="text-[11px] text-gray-500 mt-0.5">專任教師</span>
+                            </div>
+                        </div>
+
+                        <!-- 教師詳細原文資料 -->
+                        <div class="flex-1 space-y-2 text-sm sm:text-[15px] leading-relaxed text-gray-800">
+                            <div class="border-b border-gray-200 pb-2">
+                                <button type="button" onclick="openFacultyProfile(${idx})"
+                                        class="text-left text-base sm:text-lg font-bold text-ntunhs-teal hover:text-ntunhs-darkTeal hover:underline cursor-pointer">
+                                    姓名：${prof.name}
+                                </button>
+                            </div>
+                            <p><span class="font-bold text-gray-900">職稱：</span>${prof.title}</p>
+                            <p><span class="font-bold text-gray-900">學歷：</span>${prof.education}</p>
+                            <p>
+                                <span class="font-bold text-gray-900">Email：</span>
+                                <a href="mailto:${prof.email}" class="text-ntunhs-teal hover:underline font-mono">${prof.email}</a>
+                            </p>
+                            <p><span class="font-bold text-gray-900">校內分機：</span>${prof.ext}</p>
+                            <p><span class="font-bold text-gray-900">專長：</span>${prof.specialty}</p>
+                            <p><span class="font-bold text-gray-900">實驗室：</span>${prof.lab}</p>
+                            <p class="pt-0.5">
+                                <span class="font-bold text-gray-900">實驗室簡報：</span>
+                                <button type="button" onclick="openLabPresentation(${idx})"
+                                        class="text-left inline-flex items-center gap-1.5 text-ntunhs-teal hover:text-ntunhs-darkTeal font-medium underline decoration-teal-400 cursor-pointer">
+                                    <i class="fa-solid fa-file-powerpoint text-amber-600"></i>
+                                    <span>${prof.labSlides}</span>
+                                </button>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openFacultyProfile(idx) {
+            const prof = FULLTIME_FACULTY_DATA[idx];
+            if (!prof) return;
+            openAnnouncementDetail(prof.name, '專任教師個人檔案', '師資與實驗室');
+            const bodyEl = document.getElementById('ann-modal-body');
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <p><strong>職稱：</strong>${prof.title}</p>
+                    <p><strong>學歷：</strong>${prof.education}</p>
+                    <p><strong>Email：</strong>${prof.email}（校內分機：${prof.ext}）</p>
+                    <p><strong>研究專長：</strong>${prof.specialty}</p>
+                    <p><strong>指導實驗室：</strong>${prof.lab}</p>
+                `;
+            }
+        }
+
+        function openLabPresentation(idx) {
+            const prof = FULLTIME_FACULTY_DATA[idx];
+            if (!prof) return;
+            openAnnouncementDetail(prof.labSlides, `指導教授：${prof.shortName}博士`, '實驗室簡報');
+            const bodyEl = document.getElementById('ann-modal-body');
+            if (bodyEl) {
+                bodyEl.innerHTML = `
+                    <p><strong>實驗室名稱：</strong>${prof.lab}</p>
+                    <p><strong>指導教授：</strong>${prof.name}</p>
+                    <p><strong>主要研究方向：</strong>${prof.specialty}</p>
+                    <p class="text-xs text-gray-500 pt-2">歡迎對本實驗室研究領域有興趣之大學部專題生與碩士班研究生聯繫指導教授洽談（Email：${prof.email}，分機：${prof.ext}）。</p>
+                `;
+            }
+        }
+
+        function renderAdjunctFaculty() {
+            const container = document.getElementById('adjunct-faculty-list');
+            if (!container) return;
+
+            container.innerHTML = ADJUNCT_FACULTY_DATA.map(teacher => `
+                <div class="border border-ntunhs-border rounded-lg bg-[#fcfdfd] hover:border-ntunhs-teal transition-colors p-5 space-y-2.5 shadow-2xs flex flex-col justify-between">
+                    <div class="space-y-2 text-sm leading-relaxed text-gray-800">
+                        <div class="border-b border-gray-200 pb-2 flex items-center gap-2">
+                            <span class="w-8 h-8 rounded-full bg-ntunhs-lightTeal text-ntunhs-teal flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-chalkboard-user text-sm"></i>
+                            </span>
+                            <h3 class="text-base sm:text-lg font-bold text-ntunhs-teal">${teacher.name}</h3>
+                        </div>
+                        <p><span class="font-bold text-gray-900">學歷：</span>${teacher.education}</p>
+                        <div class="whitespace-pre-line"><span class="font-bold text-gray-900">經歷：</span>${teacher.experience}</div>
+                        ${teacher.current ? `<p><span class="font-bold text-gray-900">現職：</span>${teacher.current}</p>` : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // 客座教授完整資料庫 (412-1054-149.php)
+        const VISITING_FACULTY_DATA = [
+            {
+                name: '郭博昭 客座教授',
+                title: '國立陽明交通大學 腦科學研究所 教授',
+                education: '國立陽明大學醫學工程研究所博士',
+                specialty: '自律神經系統分析、生醫訊號處理、睡眠醫學、醫療電子儀器設計'
+            },
+            {
+                name: '李友專 客座教授',
+                title: '臺北醫學大學 醫學資訊研究所 講座教授',
+                education: '美國猶他大學醫學資訊學博士',
+                specialty: '醫學資訊學、人工智慧輔助臨床決策系統、病人安全資訊科技、生醫大數據分析'
+            }
+        ];
+
+        function renderVisitingFaculty() {
+            const container = document.getElementById('visiting-faculty-list');
+            if (!container) return;
+
+            container.innerHTML = VISITING_FACULTY_DATA.map(prof => `
+                <div class="border border-ntunhs-border rounded-lg bg-[#fcfdfd] hover:border-ntunhs-teal transition-colors p-5 space-y-2.5 shadow-2xs flex flex-col justify-between">
+                    <div class="space-y-2 text-sm leading-relaxed text-gray-800">
+                        <div class="border-b border-gray-200 pb-2 flex items-center gap-2.5">
+                            <span class="w-9 h-9 rounded-full bg-ntunhs-lightTeal text-ntunhs-teal flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-user-graduate text-sm"></i>
+                            </span>
+                            <div>
+                                <h3 class="text-base sm:text-lg font-bold text-ntunhs-teal">${prof.name}</h3>
+                                <p class="text-xs text-gray-500">${prof.title}</p>
+                            </div>
+                        </div>
+                        <p><span class="font-bold text-gray-900">學歷：</span>${prof.education}</p>
+                        <p><span class="font-bold text-gray-900">專長：</span>${prof.specialty}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function updateVisitorCounter(countStr) {
+            const container = document.getElementById('visitor-counter-digits');
+            if (!container) return;
+            container.setAttribute('aria-label', `瀏覽人次 ${countStr}`);
+            container.innerHTML = countStr.split('').map(digit =>
+                `<span class="bg-gradient-to-b from-gray-700 via-gray-900 to-black text-amber-300 border border-gray-500 px-2 py-1 rounded shadow-sm">${digit}</span>`
+            ).join('');
+        }
+
+        // 切換多頁面視圖（首頁 / 本系介紹 / 本系位置 / 場地借用 / 專任教師 / 兼任教授 / 客座教授）
+        function switchView(viewName) {
+            const views = {
+                home: document.getElementById('view-home'),
+                intro: document.getElementById('view-intro'),
+                location: document.getElementById('view-location'),
+                venue: document.getElementById('view-venue'),
+                fulltime: document.getElementById('view-fulltime'),
+                adjunct: document.getElementById('view-adjunct'),
+                visiting: document.getElementById('view-visiting')
+            };
+
+            Object.keys(views).forEach(key => {
+                if (!views[key]) return;
+                if (key === viewName) {
+                    views[key].classList.remove('hidden');
+                } else {
+                    views[key].classList.add('hidden');
+                }
+            });
+
+            // 更新頁尾瀏覽人次計數器
+            updateVisitorCounter(PAGE_VISITOR_COUNTS[viewName] || PAGE_VISITOR_COUNTS.home);
+
+            if (viewName === 'venue') {
+                renderF1025Calendar();
+            } else if (viewName === 'fulltime') {
+                renderFulltimeFaculty();
+            } else if (viewName === 'adjunct') {
+                renderAdjunctFaculty();
+            } else if (viewName === 'visiting') {
+                renderVisitingFaculty();
+            }
+
+            // 手機版自動收合導覽列
+            const nav = document.getElementById('primary-nav');
+            const btn = document.getElementById('mobile-menu-btn');
+            const icon = document.getElementById('mobile-menu-icon');
+            if (window.innerWidth < 1024 && nav && !nav.classList.contains('hidden')) {
+                nav.classList.add('hidden');
+                if (btn) btn.setAttribute('aria-expanded', 'false');
+                if (icon) icon.classList.replace('fa-xmark', 'fa-bars');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 一鍵複製系辦地址（支援 iFrame 安全複製）
+        function copyOfficeAddress() {
+            const addressText = '112303 臺北市北投區明德路365號學思樓10樓F1034室';
+            const tempInput = document.createElement('textarea');
+            tempInput.value = addressText;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                document.execCommand('copy');
+                showToast(`已複製系辦地址：${addressText}`);
+            } catch (err) {
+                showToast(`系辦地址：${addressText}`);
+            }
+            document.body.removeChild(tempInput);
+        }
+
+        // ==================== F1025 會議室借用行事曆與登記功能 ====================
+        let calendarViewMode = 'week'; // 'week' 或 'month'
+        let calendarAnchorDate = new Date(2026, 10, 29); // 預設基準日 2026-11-29
+
+        const F1025_BOOKINGS = [
+            {
+                id: 'bk-1',
+                date: '2026-11-30',
+                start: '10:00',
+                end: '12:00',
+                title: '系務會議（資管系辦公室）',
+                applicant: '資訊管理系辦公室',
+                role: '系辦優先使用',
+                type: 'office'
+            },
+            {
+                id: 'bk-2',
+                date: '2026-12-01',
+                start: '13:00',
+                end: '15:00',
+                title: '健康資訊專題小組討論',
+                applicant: '林同學（大四專題組）',
+                role: '11214018',
+                type: 'student'
+            },
+            {
+                id: 'bk-3',
+                date: '2026-12-02',
+                start: '09:00',
+                end: '12:00',
+                title: '課程委員會會議',
+                applicant: '資訊管理系辦公室',
+                role: '系辦優先使用',
+                type: 'office'
+            },
+            {
+                id: 'bk-4',
+                date: '2026-12-03',
+                start: '14:00',
+                end: '17:00',
+                title: '碩士班論文計畫書口試預演',
+                applicant: '陳同學（碩二）',
+                role: '11424005',
+                type: 'student'
+            },
+            {
+                id: 'bk-5',
+                date: '2026-12-04',
+                start: '10:00',
+                end: '12:00',
+                title: '產學合作實習說明會籌備',
+                applicant: '資訊管理系辦公室',
+                role: '系辦優先使用',
+                type: 'office'
+            }
+        ];
+
+        function formatDateISO(dateObj) {
+            const y = dateObj.getFullYear();
+            const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+            const d = String(dateObj.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        function setCalendarViewMode(mode) {
+            calendarViewMode = mode;
+            const weekBtn = document.getElementById('cal-mode-week');
+            const monthBtn = document.getElementById('cal-mode-month');
+            if (mode === 'week') {
+                weekBtn.className = 'px-3 py-1 bg-ntunhs-teal text-white cursor-pointer';
+                monthBtn.className = 'px-3 py-1 bg-white text-gray-700 hover:bg-gray-50 cursor-pointer';
+            } else {
+                monthBtn.className = 'px-3 py-1 bg-ntunhs-teal text-white cursor-pointer';
+                weekBtn.className = 'px-3 py-1 bg-white text-gray-700 hover:bg-gray-50 cursor-pointer';
+            }
+            renderF1025Calendar();
+        }
+
+        function shiftCalendarPeriod(delta) {
+            if (calendarViewMode === 'week') {
+                calendarAnchorDate.setDate(calendarAnchorDate.getDate() + delta * 7);
+            } else {
+                calendarAnchorDate.setMonth(calendarAnchorDate.getMonth() + delta);
+            }
+            renderF1025Calendar();
+        }
+
+        function resetCalendarToCurrent() {
+            calendarAnchorDate = new Date(2026, 10, 29);
+            renderF1025Calendar();
+        }
+
+        function renderF1025Calendar() {
+            const container = document.getElementById('f1025-calendar-grid');
+            const titleEl = document.getElementById('calendar-period-title');
+            if (!container || !titleEl) return;
+
+            const dayNames = ['週日', '週一', '週二', '週三', '週四', '週五', '週六'];
+
+            if (calendarViewMode === 'week') {
+                // 取得當週週日
+                const startOfWeek = new Date(calendarAnchorDate);
+                startOfWeek.setDate(calendarAnchorDate.getDate() - calendarAnchorDate.getDay());
+                const endOfWeek = new Date(startOfWeek);
+                endOfWeek.setDate(startOfWeek.getDate() + 6);
+
+                titleEl.textContent = `${startOfWeek.getFullYear()}年 ${startOfWeek.getMonth() + 1}月${startOfWeek.getDate()}日 – ${endOfWeek.getMonth() + 1}月${endOfWeek.getDate()}日`;
+
+                let html = '<div class="min-w-[680px] grid grid-cols-7 divide-x divide-gray-200">';
+                for (let i = 0; i < 7; i++) {
+                    const cellDate = new Date(startOfWeek);
+                    cellDate.setDate(startOfWeek.getDate() + i);
+                    const iso = formatDateISO(cellDate);
+                    const isToday = iso === '2026-11-29';
+                    const dayBookings = F1025_BOOKINGS.filter(b => b.date === iso).sort((a, b) => a.start.localeCompare(b.start));
+
+                    html += `
+                        <div class="flex flex-col min-h-[190px] ${isToday ? 'bg-teal-50/40' : 'bg-white'}">
+                            <div class="p-2 text-center border-b border-gray-200 ${isToday ? 'bg-ntunhs-lightTeal' : 'bg-gray-50'}">
+                                <div class="text-xs text-gray-500">${dayNames[i]}</div>
+                                <div class="text-sm font-bold ${isToday ? 'text-ntunhs-teal' : 'text-gray-800'}">
+                                    ${cellDate.getMonth() + 1}/${cellDate.getDate()}
+                                </div>
+                            </div>
+                            <div class="p-2 space-y-2 flex-1">
+                                ${dayBookings.length === 0
+                                    ? '<div class="text-[11px] text-gray-400 text-center pt-6">無預約</div>'
+                                    : dayBookings.map(b => `
+                                        <button type="button" onclick="showBookingDetail('${b.id}')"
+                                                class="w-full text-left p-2 rounded text-xs shadow-2xs transition-opacity hover:opacity-90 cursor-pointer ${b.type === 'office' ? 'bg-ntunhs-teal text-white' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
+                                            <div class="font-mono font-bold text-[11px]">${b.start}-${b.end}</div>
+                                            <div class="font-medium line-clamp-2 mt-0.5">${b.title}</div>
+                                        </button>
+                                    `).join('')
+                                }
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div>';
+                container.innerHTML = html;
+            } else {
+                // 月曆檢視
+                const year = calendarAnchorDate.getFullYear();
+                const month = calendarAnchorDate.getMonth();
+                titleEl.textContent = `${year}年 ${month + 1}月`;
+
+                const firstDay = new Date(year, month, 1);
+                const startGrid = new Date(firstDay);
+                startGrid.setDate(1 - firstDay.getDay());
+
+                let html = '<div class="min-w-[680px]">';
+                html += '<div class="grid grid-cols-7 bg-gray-50 border-b border-gray-200 divide-x divide-gray-200">';
+                dayNames.forEach(dn => {
+                    html += `<div class="py-2 text-center text-xs font-bold text-gray-600">${dn}</div>`;
+                });
+                html += '</div><div class="grid grid-cols-7 divide-x divide-y divide-gray-200">';
+
+                for (let i = 0; i < 35; i++) {
+                    const cellDate = new Date(startGrid);
+                    cellDate.setDate(startGrid.getDate() + i);
+                    const iso = formatDateISO(cellDate);
+                    const inMonth = cellDate.getMonth() === month;
+                    const isToday = iso === '2026-11-29';
+                    const dayBookings = F1025_BOOKINGS.filter(b => b.date === iso).sort((a, b) => a.start.localeCompare(b.start));
+
+                    html += `
+                        <div class="min-h-[96px] p-1.5 ${inMonth ? 'bg-white' : 'bg-gray-50/70 text-gray-400'}">
+                            <div class="text-xs font-bold mb-1 ${isToday ? 'inline-block bg-ntunhs-teal text-white px-1.5 py-0.5 rounded-full' : ''}">
+                                ${cellDate.getDate()}
+                            </div>
+                            <div class="space-y-1">
+                                ${dayBookings.map(b => `
+                                    <button type="button" onclick="showBookingDetail('${b.id}')"
+                                            class="w-full text-left px-1.5 py-0.5 rounded text-[11px] truncate block cursor-pointer ${b.type === 'office' ? 'bg-ntunhs-teal text-white' : 'bg-amber-100 text-amber-950 border border-amber-300'}">
+                                        ${b.start} ${b.title}
+                                    </button>
+                                `).join('')}
+                            </div>
+                        </div>
+                    `;
+                }
+                html += '</div></div>';
+                container.innerHTML = html;
+            }
+        }
+
+        function showBookingDetail(id) {
+            const b = F1025_BOOKINGS.find(item => item.id === id);
+            if (!b) return;
+            openAnnouncementDetail(
+                `F1025 會議室借用明細：${b.title}`,
+                `${b.date} ${b.start} ~ ${b.end}`,
+                b.type === 'office' ? '系辦優先會議' : '師生借用登記'
+            );
+            document.getElementById('ann-modal-body').innerHTML = `
+                <p><strong>借用場地：</strong>學思樓 10 樓 F1025 會議室</p>
+                <p><strong>借用時間：</strong>${b.date} ${b.start} 至 ${b.end}</p>
+                <p><strong>借用單位 / 人員：</strong>${b.applicant}（${b.role}）</p>
+                <p><strong>借用事由：</strong>${b.title}</p>
+            `;
+        }
+
+        function openBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            const feedback = document.getElementById('booking-feedback');
+            feedback.classList.add('hidden');
+            document.getElementById('booking-form').reset();
+
+            // 預設填入 2 天後的日期 (2026-12-01)
+            const dateInput = document.getElementById('book-date');
+            dateInput.min = '2026-12-01';
+            dateInput.value = '2026-12-01';
+
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('book-name').focus();
+        }
+
+        function closeBookingModal() {
+            const modal = document.getElementById('booking-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        function handleBookingSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('book-name').value.trim();
+            const role = document.getElementById('book-role').value.trim();
+            const dateVal = document.getElementById('book-date').value;
+            const startVal = document.getElementById('book-start').value;
+            const endVal = document.getElementById('book-end').value;
+            const purpose = document.getElementById('book-purpose').value.trim();
+            const feedback = document.getElementById('booking-feedback');
+
+            feedback.classList.remove('hidden', 'bg-red-50', 'text-red-700', 'border-red-200', 'bg-teal-50', 'text-teal-800', 'border-teal-200');
+
+            // 驗證最晚於使用前二天登記（基準日 2026-11-29 -> 最早可借 2026-12-01）
+            if (dateVal < '2026-12-01') {
+                feedback.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> 依規定「最晚於使用前二天登記」，請選擇 2026-12-01（含）之後的日期。';
+                return;
+            }
+
+            if (endVal <= startVal) {
+                feedback.classList.add('bg-red-50', 'text-red-700', 'border', 'border-red-200');
+                feedback.innerHTML = '<i class="fa-solid fa-circle-exclamation mr-1"></i> 結束時間必須晚於開始時間，請重新選擇。';
+                return;
+            }
+
+            // 新增至 F1025 借用行事曆並即時預覽
+            F1025_BOOKINGS.push({
+                id: 'bk-' + Date.now(),
+                date: dateVal,
+                start: startVal,
+                end: endVal,
+                title: purpose,
+                applicant: name,
+                role: role,
+                type: 'student'
+            });
+
+            // 跳轉行事曆至該日期所在週/月
+            const parts = dateVal.split('-').map(Number);
+            calendarAnchorDate = new Date(parts[0], parts[1] - 1, parts[2]);
+            renderF1025Calendar();
+
+            feedback.classList.add('bg-teal-50', 'text-teal-800', 'border', 'border-teal-200');
+            feedback.innerHTML = `<i class="fa-solid fa-circle-check mr-1"></i> 登記成功！已同步更新至下方 F1025 會議室借用時間表。`;
+
+            setTimeout(() => {
+                closeBookingModal();
+                showToast(`已完成 F1025 會議室登記（${dateVal} ${startVal}-${endVal}）`);
+            }, 1100);
+        }
+
+        // 手機版主選單切換
+        function toggleMobileMenu() {
+            const nav = document.getElementById('primary-nav');
+            const btn = document.getElementById('mobile-menu-btn');
+            const icon = document.getElementById('mobile-menu-icon');
+            const isHidden = nav.classList.contains('hidden');
+
+            if (isHidden) {
+                nav.classList.remove('hidden');
+                btn.setAttribute('aria-expanded', 'true');
+                icon.classList.replace('fa-bars', 'fa-xmark');
+            } else {
+                nav.classList.add('hidden');
+                btn.setAttribute('aria-expanded', 'false');
+                icon.classList.replace('fa-xmark', 'fa-bars');
+            }
+        }
+
+        // 手機版子選單切換
+        function toggleMobileSubmenu(id) {
+            if (window.innerWidth >= 1024) return;
+            const el = document.getElementById(id);
+            if (el) el.classList.toggle('hidden');
+        }
+
+        // 回到頂端
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // 輕量提示 Toast
+        let toastTimer;
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            toast.textContent = msg;
+            toast.classList.remove('hidden');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 2500);
+        }
+
+        // 點擊 Modal 外部關閉視窗
+        const announcementModalEl = document.getElementById('announcement-modal');
+        if (announcementModalEl) {
+            announcementModalEl.addEventListener('click', function(e) {
+                if (e.target === this) closeAnnouncementModal();
+            });
+        }
+        const bookingModalEl = document.getElementById('booking-modal');
+        if (bookingModalEl) {
+            bookingModalEl.addEventListener('click', function(e) {
+                if (e.target === this) closeBookingModal();
+            });
+        }
+
+        // 初始化頁面
+        
+        function enterForensicTerminal(stageNum, storyNum = 1) {
+            const safeStage = Math.min(4, Math.max(1, parseInt(stageNum) || 1));
+            const safeStory = Math.min(2, Math.max(1, parseInt(storyNum) || 1));
+            const tabLabels = safeStory === 2
+                ? ['封鎖的工作站', '空白的會議紀錄', '假冒的來函單位', '矛盾的口供']
+                : ['教授書桌', '泛黃筆記本', '牆面與日誌', '暗房實驗台'];
+            const headerEl = document.querySelector('body > header');
+            const mainEl = document.querySelector('body > main');
+            const footerEl = document.querySelector('body > footer');
+            const forensicEl = document.getElementById('view-forensic-terminal');
+
+            if (headerEl) headerEl.classList.add('hidden');
+            if (mainEl) mainEl.classList.add('hidden');
+            if (footerEl) footerEl.classList.add('hidden');
+            if (forensicEl) forensicEl.classList.remove('hidden');
+
+            const badge = document.getElementById('stage-badge');
+            if (badge) badge.innerText = `劇情${safeStory}｜解鎖進度：第 ${safeStage} 關`;
+
+            for (let i = 1; i <= 4; i++) {
+                const btn = document.getElementById(`btn-${i}`);
+                if (!btn) continue;
+                btn.innerText = i <= safeStage ? `${i}. ${tabLabels[i - 1]}` : '尚未解鎖';
+                if (i > safeStage) {
+                    btn.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    btn.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+            switchTab(safeStage);
+        }
+
+        function exitForensicTerminal() {
+            const headerEl = document.querySelector('body > header');
+            const mainEl = document.querySelector('body > main');
+            const footerEl = document.querySelector('body > footer');
+            const forensicEl = document.getElementById('view-forensic-terminal');
+
+            if (forensicEl) forensicEl.classList.add('hidden');
+            if (headerEl) headerEl.classList.remove('hidden');
+            if (mainEl) mainEl.classList.remove('hidden');
+            if (footerEl) footerEl.classList.remove('hidden');
+        }
+
+        function switchTab(tabIndex) {
+            const params = new URLSearchParams(window.location.search);
+            const currentStage = Math.min(4, Math.max(1, parseInt(params.get('stage')) || 1));
+            const currentStory = Math.min(2, Math.max(1, parseInt(params.get('story')) || 1));
+            if (tabIndex > currentStage) {
+                showToast('權限不足！請先在 LINE 偵探終端解開目前的謎題，才能解鎖此區域的線索。');
+                return;
+            }
+            document.querySelectorAll('.forensic-tab-btn').forEach((b, idx) => {
+                const num = idx + 1;
+                if (num === tabIndex) {
+                    b.className = 'bg-sky-400 text-slate-900 border border-sky-400 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn active';
+                } else if (num <= currentStage) {
+                    b.className = 'bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-100 py-3 px-3 rounded-lg font-bold text-sm cursor-pointer forensic-tab-btn';
+                }
+            });
+            document.querySelectorAll('.forensic-panel').forEach(panel => {
+                const panelStory = parseInt(panel.dataset.story, 10);
+                const panelStage = parseInt(panel.dataset.stage, 10);
+                panel.classList.toggle('hidden', panelStory !== currentStory || panelStage !== tabIndex);
+            });
+        }
+
+        const notebookPages = [
+            "<strong>2026/10/15 實驗紀錄</strong><br><br>基因修復序列第 42 次測試成功！只要再完成最後的臨床數據驗證，這項技術就能拯救無數罕見疾病患者。",
+            "<strong>2026/10/28 備忘錄</strong><br><br>最近伺服器總是在深夜出現異常下載流量，難道實驗室裡有內鬼？我必須加強門禁權限控管。",
+            "<strong>2026/11/01 深夜（字跡潦草且沾有血跡）</strong><br><br>「我已經查出背叛者了！當真相被掩蓋時，唯有 <strong>專案</strong> 才能守護秘密。」<br>"
+        ];
+        let currentNotebookPage = 0;
+        function renderNotebookPage() {
+            const contentEl = document.getElementById('notebook-content');
+            const indicatorEl = document.getElementById('page-indicator');
+            if (contentEl) contentEl.innerHTML = notebookPages[currentNotebookPage];
+            if (indicatorEl) indicatorEl.innerText = `第 ${currentNotebookPage + 1} / ${notebookPages.length} 頁`;
+        }
+        function changePage(dir) {
+            currentNotebookPage = Math.max(0, Math.min(notebookPages.length - 1, currentNotebookPage + dir));
+            renderNotebookPage();
+        }
+
+        window.addEventListener('DOMContentLoaded', () => {
+            renderNotebookPage();
+            const qParams = new URLSearchParams(window.location.search);
+            const stageParam = qParams.has('stage') ? qParams.get('stage') : 1;
+            enterForensicTerminal(stageParam, qParams.get('story') || 1);
+            switchAnnouncementTab('all');
+            renderF1025Calendar();
+            renderFulltimeFaculty();
+            renderAdjunctFaculty();
+            renderVisitingFaculty();
+        });
+    </script>
 </body>
 </html>
